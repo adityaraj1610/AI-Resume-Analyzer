@@ -1,0 +1,30 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+
+# Virtual environment
+venv/
+env/
+
+# Secrets
+.env
+
+# Django
+db.sqlite3
+*.log
+staticfiles/
+
+# User uploads: resumes are private documents
+media/
+
+# IDE
+.vscode/
+.idea/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# ML model caches
+.cache/
