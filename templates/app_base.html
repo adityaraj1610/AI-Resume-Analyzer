@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block body %}
+<div id="sidebar-overlay" class="sidebar-overlay"></div>
+
+<aside id="sidebar" class="sidebar">
+  <a href="{% url 'dashboard' %}" class="brand">
+    <i class="bi bi-stars"></i>
+    <span>Resume<strong>AI</strong></span>
+  </a>
+
+  <nav class="nav flex-column mt-4">
+    <a class="nav-link {% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}"
+       href="{% url 'dashboard' %}"><i class="bi bi-grid-1x2"></i> Dashboard</a>
+
+    <span class="nav-link disabled"><i class="bi bi-cloud-arrow-up"></i> Upload Resume <em class="soon">Soon</em></span>
+    <span class="nav-link disabled"><i class="bi bi-diagram-3"></i> Job Matching <em class="soon">Soon</em></span>
+    <span class="nav-link disabled"><i class="bi bi-graph-up-arrow"></i> Skill Gap <em class="soon">Soon</em></span>
+    <span class="nav-link disabled"><i class="bi bi-briefcase"></i> Recommendations <em class="soon">Soon</em></span>
+
+    <a class="nav-link {% if request.resolver_match.url_name == 'profile' %}active{% endif %}"
+       href="{% url 'profile' %}"><i class="bi bi-person-circle"></i> Profile</a>
+  </nav>
+
+  <div class="sidebar-footer">
+    <div class="small mb-2 text-truncate">
+      <i class="bi bi-person"></i> {{ user.get_full_name|default:user.username }}
+    </div>
+    <form method="post" action="{% url 'logout' %}">
+      {% csrf_token %}
+      <button type="submit" class="btn btn-sm btn-outline-light w-100">
+        <i class="bi bi-box-arrow-left"></i> Log out
+      </button>
+    </form>
+  </div>
+</aside>
+
+<div class="app-main">
+  <header class="topbar">
+    <button id="menu-toggle" class="btn btn-light menu-toggle" type="button" aria-label="Toggle menu">
+      <i class="bi bi-list"></i>
+    </button>
+    <h1 class="page-title">{% block page_title %}{% endblock %}</h1>
+  </header>
+
+  <main class="content">
+    {% include "includes/messages.html" %}
+    {% block content %}{% endblock %}
+  </main>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'js/app.js' %}"></script>
+{% endblock %}

@@ -1,0 +1,35 @@
+{% extends "app_base.html" %}
+
+{% block title %}Profile | AI Resume Analyzer{% endblock %}
+{% block page_title %}Profile{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+  <div class="col-lg-7">
+    <div class="panel">
+      <h2 class="h5 fw-semibold mb-3">Personal details</h2>
+      <form method="post" novalidate>
+        {% csrf_token %}
+        {% for field in form %}
+          {% include "includes/form_field.html" with field=field %}
+        {% endfor %}
+        <button type="submit" class="btn btn-brand">Save changes</button>
+      </form>
+    </div>
+  </div>
+
+  <div class="col-lg-5">
+    <div class="panel">
+      <h2 class="h5 fw-semibold mb-3">Account</h2>
+      <dl class="mb-0">
+        <dt class="text-secondary fw-normal small">Username</dt>
+        <dd class="fw-medium">{{ user.username }}</dd>
+        <dt class="text-secondary fw-normal small">Member since</dt>
+        <dd class="fw-medium">{{ user.date_joined|date:"d M Y" }}</dd>
+        <dt class="text-secondary fw-normal small">Last login</dt>
+        <dd class="fw-medium mb-0">{{ user.last_login|date:"d M Y, H:i"|default:"First visit" }}</dd>
+      </dl>
+    </div>
+  </div>
+</div>
+{% endblock %}
