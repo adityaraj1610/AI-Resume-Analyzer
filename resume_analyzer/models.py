@@ -174,6 +174,7 @@ class JobMatch(models.Model):
 
     class Meta:
         ordering = ["-updated_at"]
+        verbose_name_plural = "job matches"
         constraints = [
             models.UniqueConstraint(fields=["resume", "job"], name="unique_match_per_resume_job"),
             models.CheckConstraint(
