@@ -193,3 +193,22 @@ class ResumeViewTests(TestCase):
         # wraps it for us). Do NOT call response.close() here: it would close
         # the shared test database connection.
         b"".join(response.streaming_content)
+
+    def test_wrapped_lines_are_joined(self):
+        text = (
+            "Projects\nVoice Assistant\n"
+            "Built a Python assistant that automates\ntasks and plays music.\n"
+            "\u2022 Added speech recognition"
+        )
+        projects = parse_resume(text)["projects"]
+        self.assertIn("Built a Python assistant that automates tasks and plays music.", projects)
+        self.assertIn("Added speech recognition", projects)
+
+    def test_combined_headings_are_recognized(self):
+        text = (
+            "Asha Verma\nExperience\nIntern at ABC\n"
+            "Achievements & Certifications\nAWS Cloud Practitioner\nProjects\nTool"
+        )
+        parsed = parse_resume(text)
+        self.assertEqual(parsed["experience"], ["Intern at ABC"])
+        self.assertEqual(parsed["certifications"], ["AWS Cloud Practitioner"])

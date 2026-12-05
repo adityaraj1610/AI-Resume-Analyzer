@@ -180,6 +180,27 @@ _SECTION_ALIASES = {
         "publications", "volunteering", "volunteer experience", "personal details",
         "personal information", "contact", "contact information",
     },
+    
+}
+_SECTION_ALIASES["experience"] |= {
+    "experience and internships", "internships and training", "training and internships",
+    "internship and training", "relevant experience", "work and internship experience",
+    "employment", "career history", "professional training", "training",
+}
+_SECTION_ALIASES["certifications"] |= {
+    "achievements and certifications", "certifications and achievements",
+    "certificates and achievements", "certifications and courses",
+    "professional certifications", "technical certifications", "licenses",
+    "licences and certifications", "certified courses", "courses and training",
+}
+_SECTION_ALIASES["skills"] |= {
+    "programming languages", "tools and technologies", "languages and tools",
+    "technical skills and tools",
+}
+_SECTION_ALIASES["other"] |= {
+    "positions of responsibility", "leadership", "leadership and activities",
+    "co curricular activities", "extra curricular activities", "scholarships",
+    "languages known", "areas of interest", "strengths",
 }
 _HEADING_LOOKUP = {
     alias: section for section, aliases in _SECTION_ALIASES.items() for alias in aliases
@@ -204,6 +225,7 @@ def split_sections(text):
     sections = {name: [] for name in _SECTION_ALIASES}
     header = []
     current = None
+    pending_bullet = False  # PDFs often put the bullet symbol on a line of its own
     for raw_line in text.split("\n"):
         line = raw_line.strip()
         if not line:
@@ -211,16 +233,27 @@ def split_sections(text):
         section = _HEADING_LOOKUP.get(_normalize_heading(line))
         if section:
             current = section
+            pending_bullet = False
             continue
-        line = BULLET_RE.sub("", line)
-        if not line:
-            continue
-        if current is None:
-            header.append(line)
-        else:
-            sections[current].append(line)
-    return header, sections
 
+        stripped = BULLET_RE.sub("", line)
+        had_bullet = stripped != line
+        if not stripped:
+            pending_bullet = pending_bullet or had_bullet
+            continue
+        is_new_item = had_bullet or pending_bullet
+        pending_bullet = False
+
+        if current is None:
+            header.append(stripped)
+            continue
+        lines = sections[current]
+        # A lowercase start with no bullet means the sentence wrapped from the line above.
+        if lines and not is_new_item and stripped[0].islower():
+            lines[-1] += " " + stripped
+        else:
+            lines.append(stripped)
+    return header, sections
 
 def _find_email(text):
     match = EMAIL_RE.search(text)
