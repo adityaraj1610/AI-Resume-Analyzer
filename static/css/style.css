@@ -187,3 +187,31 @@ a { color: var(--brand); }
   place-items: center;
   font-size: 1.5rem;
 }
+/* ---------- Resumes ---------- */
+.skill-chip {
+  display: inline-block;
+  padding: 0.3rem 0.7rem;
+  margin: 0 0.4rem 0.5rem 0;
+  background: #eef2ff;
+  color: var(--brand-dark);
+  border-radius: 2rem;
+  font-size: 0.85rem;
+  font-weight: 500;
+}
+.skill-chip small { color: #818cf8; margin-left: 0.3rem; }
+
+.section-card ul { padding-left: 1.1rem; margin-bottom: 0; }
+.section-card li { margin-bottom: 0.35rem; font-size: 0.92rem; }
+
+.text-preview {
+  background: #f8fafc;
+  border: 1px solid #e5e9f2;
+  border-radius: 0.6rem;
+  padding: 1rem;
+  max-height: 360px;
+  overflow: auto;
+  white-space: pre-wrap;
+  font-size: 0.85rem;
+  margin-bottom: 0;
+}
+.upload-hint li { margin-bottom: 0.4rem; }

@@ -1,0 +1,10 @@
+<div class="panel section-card h-100">
+  <h3 class="h6 fw-semibold mb-3"><i class="bi {{ icon }} text-primary me-2"></i>{{ title }}</h3>
+  {% if lines %}
+    <ul>
+      {% for line in lines %}<li>{{ line }}</li>{% endfor %}
+    </ul>
+  {% else %}
+    <p class="text-secondary small mb-0">Not detected. Check that your resume has a heading called {{ title }}.</p>
+  {% endif %}
+</div>

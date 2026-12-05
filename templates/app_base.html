@@ -14,7 +14,11 @@
     <a class="nav-link {% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}"
        href="{% url 'dashboard' %}"><i class="bi bi-grid-1x2"></i> Dashboard</a>
 
-    <span class="nav-link disabled"><i class="bi bi-cloud-arrow-up"></i> Upload Resume <em class="soon">Soon</em></span>
+    <a class="nav-link {% if request.resolver_match.url_name == 'resume_upload' %}active{% endif %}"
+       href="{% url 'resume_upload' %}"><i class="bi bi-cloud-arrow-up"></i> Upload Resume</a>
+    <a class="nav-link {% if request.resolver_match.url_name == 'resume_list' or request.resolver_match.url_name == 'resume_detail' %}active{% endif %}"
+       href="{% url 'resume_list' %}"><i class="bi bi-files"></i> My Resumes</a>
+
     <span class="nav-link disabled"><i class="bi bi-diagram-3"></i> Job Matching <em class="soon">Soon</em></span>
     <span class="nav-link disabled"><i class="bi bi-graph-up-arrow"></i> Skill Gap <em class="soon">Soon</em></span>
     <span class="nav-link disabled"><i class="bi bi-briefcase"></i> Recommendations <em class="soon">Soon</em></span>

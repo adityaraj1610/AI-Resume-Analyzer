@@ -1,7 +1,11 @@
-"""Forms for registration, login, and profile editing."""
+"""Forms for registration, login, profile editing, and resume upload."""
 from django import forms
 from django.contrib.auth.forms import AuthenticationForm, UserCreationForm
 from django.contrib.auth.models import User
+from django.core.validators import FileExtensionValidator
+
+from .models import Resume
+from .validators import validate_resume_content, validate_resume_size
 
 
 class BootstrapFormMixin:
@@ -53,3 +57,23 @@ class ProfileForm(BootstrapFormMixin, forms.ModelForm):
         if taken.exists():
             raise forms.ValidationError("This email is used by another account.")
         return email
+
+
+class ResumeUploadForm(BootstrapFormMixin, forms.ModelForm):
+    """Upload form. Checks run cheapest first: size, extension, then real content."""
+
+    class Meta:
+        model = Resume
+        fields = ("title", "file")
+        labels = {"title": "Title (optional)", "file": "Resume file"}
+        widgets = {
+            "title": forms.TextInput(attrs={"placeholder": "e.g. Backend developer resume"}),
+            "file": forms.FileInput(attrs={"accept": ".pdf,.docx"}),
+        }
+
+    def clean_file(self):
+        upload = self.cleaned_data["file"]
+        validate_resume_size(upload)
+        FileExtensionValidator(allowed_extensions=["pdf", "docx"])(upload)
+        validate_resume_content(upload)
+        return upload

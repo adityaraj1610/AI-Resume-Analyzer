@@ -22,7 +22,7 @@
     "Spring Boot": ["springboot"],
     "Spring": [],
     "Node.js": ["nodejs", "node js"],
-    "Express.js": ["express", "expressjs"],
+    "Express.js": ["expressjs"],
     "REST API": ["restful api", "rest apis", "restful apis"],
     "GraphQL": [],
     "Microservices": ["microservice architecture"]

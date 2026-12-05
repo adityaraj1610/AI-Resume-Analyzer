@@ -27,7 +27,7 @@
 <div class="panel text-center py-5">
   <i class="bi bi-file-earmark-arrow-up empty-icon"></i>
   <h3 class="h5 fw-semibold mt-3">No resumes analyzed yet</h3>
-  <p class="text-secondary mb-3">Resume upload and analysis arrive in the next phases.</p>
-  <button class="btn btn-brand" disabled>Upload resume (coming soon)</button>
+    <p class="text-secondary mb-3">Upload a PDF or DOCX resume to get started.</p>
+    <a class="btn btn-brand" href="{% url 'resume_upload' %}">Upload resume</a>
 </div>
 {% endblock %}

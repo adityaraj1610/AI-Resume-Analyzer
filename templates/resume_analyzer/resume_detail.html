@@ -1,0 +1,122 @@
+{% extends "app_base.html" %}
+
+{% block title %}{{ resume }} | AI Resume Analyzer{% endblock %}
+{% block page_title %}Resume details{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
+  <div>
+    <h2 class="h4 fw-bold mb-1">{{ resume }}</h2>
+    <div class="text-secondary small">
+      {{ resume.original_filename }} &middot; {{ resume.file_size|filesizeformat }}
+      &middot; uploaded {{ resume.uploaded_at|date:"d M Y, H:i" }}
+      {% include "includes/status_badge.html" %}
+    </div>
+  </div>
+  <div class="d-flex gap-2">
+    <a class="btn btn-outline-secondary" href="{% url 'resume_download' resume.pk %}">
+      <i class="bi bi-download"></i> Download
+    </a>
+    <button class="btn btn-outline-danger" type="button" data-bs-toggle="modal" data-bs-target="#deleteModal">
+      <i class="bi bi-trash"></i> Delete
+    </button>
+  </div>
+</div>
+
+{% if resume.extraction_status == "no_text" %}
+  <div class="alert alert-warning">
+    <strong>No text could be extracted.</strong>
+    {{ parsed.extraction_message }}
+  </div>
+{% elif resume.extraction_status == "failed" %}
+  <div class="alert alert-danger">
+    <strong>This file could not be read.</strong>
+    {{ parsed.extraction_message }}
+  </div>
+{% endif %}
+
+{% if resume.extraction_status == "success" %}
+<div class="row g-3 mb-3">
+  <div class="col-lg-5">
+    <div class="panel h-100">
+      <h3 class="h6 fw-semibold mb-3"><i class="bi bi-person-vcard text-primary me-2"></i>Contact details</h3>
+      <dl class="mb-0">
+        <dt class="text-secondary fw-normal small">Name</dt>
+        <dd class="fw-medium">{{ parsed.name|default:"Not detected" }}</dd>
+        <dt class="text-secondary fw-normal small">Email</dt>
+        <dd class="fw-medium">{{ parsed.email|default:"Not detected" }}</dd>
+        <dt class="text-secondary fw-normal small">Phone</dt>
+        <dd class="fw-medium mb-0">{{ parsed.phone|default:"Not detected" }}</dd>
+      </dl>
+    </div>
+  </div>
+
+  <div class="col-lg-7">
+    <div class="panel h-100">
+      <h3 class="h6 fw-semibold mb-3">
+        <i class="bi bi-lightning-charge text-primary me-2"></i>Technical skills detected
+        <span class="badge text-bg-light ms-1">{{ resume_skills|length }}</span>
+      </h3>
+      {% regroup resume_skills by skill.category as skill_groups %}
+      {% for group in skill_groups %}
+        <div class="mb-2">
+          <div class="small text-secondary fw-medium mb-2">{{ group.grouper|default:"Other" }}</div>
+          {% for item in group.list %}
+            <span class="skill-chip">{{ item.skill.name }}{% if item.mentions > 1 %}<small>&times;{{ item.mentions }}</small>{% endif %}</span>
+          {% endfor %}
+        </div>
+      {% empty %}
+        <p class="text-secondary mb-0">No skills from our list were detected.</p>
+      {% endfor %}
+      <p class="text-secondary small mt-3 mb-0">
+        Skills are matched against our built-in skill list. A skill not on the list is not detected.
+      </p>
+    </div>
+  </div>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-lg-6">
+    {% include "includes/section_card.html" with title="Education" icon="bi-mortarboard" lines=parsed.education %}
+  </div>
+  <div class="col-lg-6">
+    {% include "includes/section_card.html" with title="Experience" icon="bi-briefcase" lines=parsed.experience %}
+  </div>
+  <div class="col-lg-6">
+    {% include "includes/section_card.html" with title="Projects" icon="bi-code-square" lines=parsed.projects %}
+  </div>
+  <div class="col-lg-6">
+    {% include "includes/section_card.html" with title="Certifications" icon="bi-award" lines=parsed.certifications %}
+  </div>
+</div>
+
+<div class="panel">
+  <button class="btn btn-sm btn-outline-secondary" type="button" data-bs-toggle="collapse" data-bs-target="#extractedText">
+    <i class="bi bi-file-text"></i> Show extracted text
+  </button>
+  <div class="collapse mt-3" id="extractedText">
+    <p class="text-secondary small">This is exactly what the parser read. If something is missing here, it cannot be detected.</p>
+    <pre class="text-preview">{{ resume.extracted_text|truncatechars:6000 }}</pre>
+  </div>
+</div>
+{% endif %}
+
+<div class="modal fade" id="deleteModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">Delete this resume?</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">The file and everything extracted from it will be permanently removed.</div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancel</button>
+        <form method="post" action="{% url 'resume_delete' resume.pk %}">
+          {% csrf_token %}
+          <button type="submit" class="btn btn-danger">Delete</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

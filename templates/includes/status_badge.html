@@ -1,0 +1,9 @@
+{% if resume.extraction_status == "success" %}
+  <span class="badge text-bg-success">Text extracted</span>
+{% elif resume.extraction_status == "no_text" %}
+  <span class="badge text-bg-warning">No text found</span>
+{% elif resume.extraction_status == "failed" %}
+  <span class="badge text-bg-danger">Could not read</span>
+{% else %}
+  <span class="badge text-bg-secondary">Pending</span>
+{% endif %}

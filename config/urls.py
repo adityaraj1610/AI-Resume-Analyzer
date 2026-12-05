@@ -1,5 +1,3 @@
-from django.conf import settings
-from django.conf.urls.static import static
 from django.contrib import admin
 from django.urls import include, path
 
@@ -8,7 +6,5 @@ urlpatterns = [
     path("", include("resume_analyzer.urls")),
 ]
 
-# Serve uploaded media files during development only.
-# (We'll protect resume downloads properly in a later phase.)
-if settings.DEBUG:
-    urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
+# Note: there is intentionally NO route for /media/. Resumes are private, so
+# they are served only by the login-checked download view in resume_analyzer.
