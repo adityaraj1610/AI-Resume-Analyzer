@@ -21,9 +21,13 @@ def _build_pattern(terms, case_sensitive):
     The lookarounds say "the match must not touch another letter, digit,
     '+' or '#'". That keeps SQL out of PostgreSQL and Java out of JavaScript,
     while still allowing C++, C#, Node.js and "Python,".
+
+    Everyday-word skills (case_sensitive=True) also refuse a touching hyphen,
+    so "Go-getter" and "Go-to-market" are not counted as the Go language.
     """
     alternatives = "|".join(re.escape(term) for term in sorted(terms, key=len, reverse=True))
-    pattern = r"(?<![A-Za-z0-9+#])(?:" + alternatives + r")(?![A-Za-z0-9+#])"
+    blocked = r"A-Za-z0-9+#\-" if case_sensitive else r"A-Za-z0-9+#"
+    pattern = r"(?<![" + blocked + r"])(?:" + alternatives + r")(?![" + blocked + r"])"
     return re.compile(pattern, 0 if case_sensitive else re.IGNORECASE)
 
 
@@ -48,3 +52,5 @@ def find_skills(text, catalog):
             found.append((skill["name"], min(mentions, MAX_MENTIONS)))
     found.sort(key=lambda item: (-item[1], item[0]))
     return found
+def test_go_inside_hyphenated_phrases_is_ignored(self):
+    self.assertNotIn("Go", self.names("Go-to-market strategy and Go-getter attitude."))

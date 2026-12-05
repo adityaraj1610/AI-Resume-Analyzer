@@ -139,7 +139,7 @@ def extract_text(data, extension):
 # Step 2: find structure in the text
 # ---------------------------------------------------------------------
 EMAIL_RE = re.compile(r"[A-Za-z0-9._%+\-]+@[A-Za-z0-9.\-]+\.[A-Za-z]{2,}")
-PHONE_RE = re.compile(r"(?<![\w/])\+?\d[\d\s().\-]{8,18}\d(?![\w/])")
+PHONE_RE = re.compile(r"(?<![\w/])\(?\+?\d[\d\s().\-]{8,18}\d(?![\w/])")
 YEAR_RANGE_RE = re.compile(r"^(?:(?:19|20)\d{2}[\s\-\u2013]*){2,}$")
 BULLET_RE = re.compile(r"^[\u2022\u25cf\u25aa\u25a0\u25e6\u2023\u00b7\-\u2013\u2014*]+\s*")
 
@@ -227,6 +227,13 @@ def _find_email(text):
     return match.group(0).lower() if match else None
 
 
+def _tidy_phone(candidate):
+    """'+91) 91234 56780' -> '+91 91234 56780': drop brackets that have no partner."""
+    if candidate.count("(") != candidate.count(")"):
+        candidate = candidate.replace("(", "").replace(")", "")
+    return re.sub(r"\s+", " ", candidate).strip()
+
+
 def _find_phone(text):
     for match in PHONE_RE.finditer(text):
         candidate = match.group(0).strip()
@@ -235,10 +242,8 @@ def _find_phone(text):
             continue
         if YEAR_RANGE_RE.match(candidate):  # e.g. "2019 2023 2024" is not a phone
             continue
-        return candidate
+        return _tidy_phone(candidate)
     return None
-
-
 def _find_name(lines):
     """Guess the candidate's name: first short, letters-only line near the top."""
     for line in lines[:8]:

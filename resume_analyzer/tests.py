@@ -46,6 +46,14 @@ def make_docx(lines):
 
 
 class ParserTests(SimpleTestCase):
+    def test_phone_with_bracketed_country_code(self):
+        self.assertEqual(
+            parse_resume("Asha Verma\n(+91) 91234 56780")["phone"], "(+91) 91234 56780"
+        )
+    def test_unbalanced_bracket_in_phone_is_removed(self):
+        self.assertEqual(
+            parse_resume("Asha Verma\n+91) 91234 56780")["phone"], "+91 91234 56780"
+        )
     def setUp(self):
         self.parsed = parse_resume("\n".join(SAMPLE_LINES))
 
