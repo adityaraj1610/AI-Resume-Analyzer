@@ -215,3 +215,34 @@ a { color: var(--brand); }
   margin-bottom: 0;
 }
 .upload-hint li { margin-bottom: 0.4rem; }
+/* ---------- Score and analysis ---------- */
+.score-ring {
+  --value: 0;
+  position: relative;
+  width: 130px;
+  height: 130px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: conic-gradient(var(--brand) calc(var(--value) * 1%), #e5e9f2 0);
+}
+.score-ring::before {
+  content: "";
+  position: absolute;
+  inset: 11px;
+  border-radius: 50%;
+  background: #fff;
+}
+.score-ring span { position: relative; font-size: 2rem; font-weight: 700; }
+
+.suggestion { padding: 0.85rem 0; border-bottom: 1px solid #eef1f6; }
+.suggestion:last-child { border-bottom: 0; padding-bottom: 0; }
+
+.priority-high { background: #fee2e2; color: #991b1b; }
+.priority-medium { background: #fef3c7; color: #92400e; }
+.priority-low { background: #e0e7ff; color: #3730a3; }
+
+.chart-box { position: relative; height: 340px; }
+
+.recent-item { padding: 0.65rem 0; border-bottom: 1px solid #eef1f6; }
+.recent-item:last-child { border-bottom: 0; }

@@ -21,6 +21,7 @@
           <th>Type</th>
           <th>Size</th>
           <th>Skills</th>
+          <th>Score</th>
           <th>Status</th>
           <th>Uploaded</th>
           <th></th>
@@ -33,6 +34,7 @@
           <td class="text-uppercase small">{{ resume.extension }}</td>
           <td class="small">{{ resume.file_size|filesizeformat }}</td>
           <td>{{ resume.skill_count }}</td>
+          <td>{% if resume.analysis %}{{ resume.analysis.completeness_score|floatformat:0 }}/100{% else %}&mdash;{% endif %}</td>
           <td>{% include "includes/status_badge.html" %}</td>
           <td class="small text-secondary">{{ resume.uploaded_at|date:"d M Y" }}</td>
           <td class="text-end">

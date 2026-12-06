@@ -21,6 +21,7 @@ urlpatterns = [
     path("resumes/", views.resume_list, name="resume_list"),
     path("resumes/upload/", views.resume_upload, name="resume_upload"),
     path("resumes/<int:pk>/", views.resume_detail, name="resume_detail"),
+    path("resumes/<int:pk>/reanalyze/", views.resume_reanalyze, name="resume_reanalyze"),
     path("resumes/<int:pk>/download/", views.resume_download, name="resume_download"),
     path("resumes/<int:pk>/delete/", views.resume_delete, name="resume_delete"),
 ]

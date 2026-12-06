@@ -11,11 +11,14 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_POST
 
 from .forms import ProfileForm, RegisterForm, ResumeUploadForm
-from .models import Resume
+from .models import Resume, ResumeAnalysis
 from .services import process_resume
 from .validators import clean_original_filename
 
 MAX_RESUMES_PER_USER = getattr(settings, "MAX_RESUMES_PER_USER", 10)
+
+# Chart colours: green = full points, amber = partial, red = none.
+STATUS_COLORS = {"full": "#16a34a", "partial": "#f59e0b", "missing": "#ef4444"}
 
 
 def home(request):
@@ -43,16 +46,65 @@ def register(request):
     return render(request, "registration/register.html", {"form": form})
 
 
+def _chart_data(analysis):
+    """Shape the score breakdown for the Chart.js bar chart."""
+    components = (analysis.score_breakdown or {}).get("components", [])
+    return {
+        "labels": [c["label"] for c in components],
+        "earned": [c["earned"] for c in components],
+        "possible": [c["possible"] for c in components],
+        "percent": [round(c["earned"] / c["possible"] * 100) for c in components],
+        "colors": [STATUS_COLORS.get(c["status"], "#94a3b8") for c in components],
+    }
+
+
 @login_required
 def dashboard(request):
-    """Dashboard shell. Real numbers arrive in later phases."""
+    """Summary of the user's own resume analyses."""
+    analyses = (
+        ResumeAnalysis.objects.filter(resume__user=request.user)
+        .select_related("resume")
+        .order_by("-analyzed_at")
+    )
+    recent = list(analyses[:5])
+    latest = recent[0] if recent else None
+
     stats = [
-        {"label": "Resume score", "icon": "bi-file-earmark-check", "hint": "Available after your first analysis"},
-        {"label": "Skills detected", "icon": "bi-lightning-charge", "hint": "Extracted from your resume"},
-        {"label": "Job match", "icon": "bi-bullseye", "hint": "Text similarity with a job"},
-        {"label": "Skill coverage", "icon": "bi-pie-chart", "hint": "Required skills you already have"},
+        {
+            "label": "Resume score",
+            "icon": "bi-file-earmark-check",
+            "value": f"{latest.completeness_score:.0f}/100" if latest else None,
+            "hint": "Completeness, not an ATS score" if latest else "Available after your first analysis",
+        },
+        {
+            "label": "Skills detected",
+            "icon": "bi-lightning-charge",
+            "value": str(latest.skills_count) if latest else None,
+            "hint": "In your latest analyzed resume" if latest else "Extracted from your resume",
+        },
+        {
+            "label": "Job match",
+            "icon": "bi-bullseye",
+            "value": None,
+            "hint": "Arrives with job matching",
+        },
+        {
+            "label": "Skill coverage",
+            "icon": "bi-pie-chart",
+            "value": None,
+            "hint": "Arrives with job matching",
+        },
     ]
-    return render(request, "resume_analyzer/dashboard.html", {"stats": stats})
+    return render(
+        request,
+        "resume_analyzer/dashboard.html",
+        {
+            "stats": stats,
+            "latest": latest,
+            "recent": recent,
+            "chart_data": _chart_data(latest) if latest else None,
+        },
+    )
 
 
 @login_required
@@ -72,12 +124,14 @@ def profile(request):
 
 # ---------------------------------------------------------------------
 # Resumes. Every query below filters by user=request.user, so one user
-# can never see, download, or delete another user's resume.
+# can never see, download, re-analyze or delete another user's resume.
 # ---------------------------------------------------------------------
 @login_required
 def resume_list(request):
-    resumes = Resume.objects.filter(user=request.user).annotate(
-        skill_count=Count("resume_skills")
+    resumes = (
+        Resume.objects.filter(user=request.user)
+        .select_related("analysis")
+        .annotate(skill_count=Count("resume_skills"))
     )
     return render(
         request,
@@ -131,11 +185,35 @@ def resume_detail(request, pk):
     resume_skills = resume.resume_skills.select_related("skill").order_by(
         "skill__category", "-mentions", "skill__name"
     )
+    analysis = ResumeAnalysis.objects.filter(resume=resume).first()
     return render(
         request,
         "resume_analyzer/resume_detail.html",
-        {"resume": resume, "resume_skills": resume_skills, "parsed": resume.parsed_data},
+        {
+            "resume": resume,
+            "resume_skills": resume_skills,
+            "parsed": resume.parsed_data,
+            "analysis": analysis,
+        },
     )
+
+
+@login_required
+@require_POST
+def resume_reanalyze(request, pk):
+    """Run extraction, parsing, skill detection and scoring again on the stored file."""
+    resume = get_object_or_404(Resume, pk=pk, user=request.user)
+    try:
+        result = process_resume(resume)
+    except FileNotFoundError:
+        messages.error(request, "The stored file could not be found. Please upload it again.")
+        return redirect("resume_detail", pk=resume.pk)
+
+    if result.status == "success":
+        messages.success(request, "Resume analyzed again.")
+    else:
+        messages.warning(request, "The resume was analyzed again, but no text could be extracted.")
+    return redirect("resume_detail", pk=resume.pk)
 
 
 @login_required

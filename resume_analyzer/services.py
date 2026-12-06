@@ -1,18 +1,22 @@
 """
 The bridge between the pure analyzer code and the database.
 
-This is the only place where parsing results are saved to the models.
+This is the only place where analysis results are saved to the models.
 """
 from django.db import transaction
 
 from analyzer.resume_parser import SUCCESS, extract_text, parse_resume
+from analyzer.resume_scoring import analyze_resume
 from analyzer.skill_extractor import find_skills
 
-from .models import ResumeSkill, Skill
+from .models import ResumeAnalysis, ResumeSkill, Skill
 
 
 def process_resume(resume):
-    """Read the stored file, extract text, parse details, detect skills, save all."""
+    """
+    Read the stored file, then extract text, parse details, detect skills and
+    score it. Used for both a first upload and a re-analysis.
+    """
     resume.file.open("rb")
     try:
         data = resume.file.read()
@@ -23,10 +27,12 @@ def process_resume(resume):
 
     parsed = {"extraction_message": result.message, "page_count": result.page_count}
     skills_found = []
+    analysis = None
     if result.status == SUCCESS:
         parsed.update(parse_resume(result.text))
         catalog = list(Skill.objects.values("name", "aliases"))
         skills_found = find_skills(result.text, catalog)
+        analysis = analyze_resume(result.text, parsed, [name for name, _ in skills_found])
 
     with transaction.atomic():
         resume.extraction_status = result.status
@@ -48,4 +54,23 @@ def process_resume(resume):
                 for name, count in skills_found
             ]
         )
+
+        if analysis:
+            ResumeAnalysis.objects.update_or_create(
+                resume=resume,
+                defaults={
+                    "completeness_score": analysis["score"],
+                    "skills_count": analysis["skills_count"],
+                    "score_breakdown": {
+                        "version": analysis["version"],
+                        "word_count": analysis["word_count"],
+                        "components": analysis["components"],
+                    },
+                    "suggestions": analysis["suggestions"],
+                    **analysis["flags"],
+                },
+            )
+        else:
+            # An unreadable file must not keep a stale score from an earlier analysis.
+            ResumeAnalysis.objects.filter(resume=resume).delete()
     return result

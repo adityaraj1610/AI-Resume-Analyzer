@@ -16,7 +16,7 @@
       <div class="stat-icon"><i class="bi {{ stat.icon }}"></i></div>
       <div>
         <div class="stat-label">{{ stat.label }}</div>
-        <div class="stat-value">&mdash;</div>
+        <div class="stat-value">{% if stat.value %}{{ stat.value }}{% else %}&mdash;{% endif %}</div>
         <div class="stat-hint">{{ stat.hint }}</div>
       </div>
     </div>
@@ -24,10 +24,87 @@
   {% endfor %}
 </div>
 
+{% if latest %}
+<div class="row g-3">
+  <div class="col-lg-7">
+    <div class="panel h-100">
+      <h3 class="h6 fw-semibold mb-1">Score breakdown: {{ latest.resume }}</h3>
+      <p class="text-secondary small">
+        Share of the available points earned in each check. Green is full, amber is partial, red is none.
+        <a href="{% url 'resume_detail' latest.resume.pk %}">See the full explanation</a>.
+      </p>
+      <div class="chart-box">
+        <canvas id="scoreChart" role="img" aria-label="Bar chart of points earned in each score check"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-5">
+    <div class="panel h-100">
+      <h3 class="h6 fw-semibold mb-3"><i class="bi bi-clock-history text-primary me-2"></i>Recent resume analyses</h3>
+      <ul class="list-unstyled mb-0">
+        {% for item in recent %}
+        <li class="recent-item d-flex justify-content-between align-items-center gap-2">
+          <div>
+            <a href="{% url 'resume_detail' item.resume.pk %}" class="fw-medium text-decoration-none">{{ item.resume }}</a>
+            <div class="small text-secondary">{{ item.analyzed_at|date:"d M Y, H:i" }} &middot; {{ item.skills_count }} skills</div>
+          </div>
+          <span class="badge text-bg-primary">{{ item.completeness_score|floatformat:0 }}/100</span>
+        </li>
+        {% endfor %}
+      </ul>
+    </div>
+  </div>
+</div>
+{% else %}
 <div class="panel text-center py-5">
   <i class="bi bi-file-earmark-arrow-up empty-icon"></i>
   <h3 class="h5 fw-semibold mt-3">No resumes analyzed yet</h3>
-    <p class="text-secondary mb-3">Upload a PDF or DOCX resume to get started.</p>
-    <a class="btn btn-brand" href="{% url 'resume_upload' %}">Upload resume</a>
+  <p class="text-secondary mb-3">Upload a PDF or DOCX resume to get started.</p>
+  <a class="btn btn-brand" href="{% url 'resume_upload' %}">Upload resume</a>
 </div>
+{% endif %}
+{% endblock %}
+
+{% block extra_js %}
+{{ block.super }}
+{% if chart_data %}
+{{ chart_data|json_script:"score-chart-data" }}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+<script>
+  (function () {
+    var data = JSON.parse(document.getElementById("score-chart-data").textContent);
+    new Chart(document.getElementById("scoreChart"), {
+      type: "bar",
+      data: {
+        labels: data.labels,
+        datasets: [{
+          label: "Share of points earned",
+          data: data.percent,
+          backgroundColor: data.colors,
+          borderRadius: 6
+        }]
+      },
+      options: {
+        indexAxis: "y",
+        responsive: true,
+        maintainAspectRatio: false,
+        scales: {
+          x: { min: 0, max: 100, ticks: { callback: function (v) { return v + "%"; } } }
+        },
+        plugins: {
+          legend: { display: false },
+          tooltip: {
+            callbacks: {
+              label: function (ctx) {
+                return data.earned[ctx.dataIndex] + " of " + data.possible[ctx.dataIndex] + " points";
+              }
+            }
+          }
+        }
+      }
+    });
+  })();
+</script>
+{% endif %}
 {% endblock %}
