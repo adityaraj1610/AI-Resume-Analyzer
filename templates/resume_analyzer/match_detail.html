@@ -1,0 +1,132 @@
+{% extends "app_base.html" %}
+
+{% block title %}Match: {{ match.job.title }} | AI Resume Analyzer{% endblock %}
+{% block page_title %}Match result{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
+  <div>
+    <h2 class="h4 fw-bold mb-1">{{ match.resume }} <span class="text-secondary fw-normal">vs</span> {{ match.job.title }}</h2>
+    <div class="text-secondary small">
+      {{ match.job.company|default:"No company given" }} &middot; compared {{ match.updated_at|date:"d M Y, H:i" }}
+    </div>
+  </div>
+  <div class="d-flex flex-wrap gap-2">
+    <form method="post" action="{% url 'job_match' match.job.pk %}">
+      {% csrf_token %}
+      <input type="hidden" name="resume" value="{{ match.resume.pk }}">
+      <button class="btn btn-outline-primary" type="submit"><i class="bi bi-arrow-repeat"></i> Run again</button>
+    </form>
+    <a class="btn btn-outline-secondary" href="{% url 'job_detail' match.job.pk %}">Job</a>
+    <a class="btn btn-outline-secondary" href="{% url 'resume_detail' match.resume.pk %}">Resume</a>
+  </div>
+</div>
+
+<div class="alert alert-light border small">
+  These are <strong>two different measurements</strong> and they are never combined into one number.
+  Neither one predicts whether an employer would shortlist you.
+</div>
+
+<div class="row g-3 mb-3">
+  <div class="col-lg-6">
+    <div class="panel h-100">
+      <div class="text-secondary small fw-medium">Text similarity</div>
+      <div class="metric-value">{{ match.text_similarity|floatformat:1 }}%</div>
+      <div class="progress my-3" role="progressbar" aria-label="Text similarity" style="height: 10px;">
+        <div class="progress-bar" style="width: {{ match.text_similarity|floatformat:'1u' }}%"></div>
+      </div>
+      <p class="text-secondary small mb-0">
+        How much weighted vocabulary the resume and the job description share (TF-IDF with cosine similarity).
+        Rare, specific words count more than common ones. Scores are often modest even for a good fit, because
+        a resume and a job posting describe things in different words. Use it to compare jobs with each other,
+        not as a pass mark.
+      </p>
+    </div>
+  </div>
+
+  <div class="col-lg-6">
+    <div class="panel h-100">
+      <div class="text-secondary small fw-medium">Skill coverage</div>
+      <div class="metric-value">{{ match.skill_coverage|floatformat:1 }}%</div>
+      <div class="progress my-3" role="progressbar" aria-label="Skill coverage" style="height: 10px;">
+        <div class="progress-bar bg-success" style="width: {{ match.skill_coverage|floatformat:'1u' }}%"></div>
+      </div>
+      {% if details.coverage_basis == "none" %}
+        <p class="text-secondary small mb-0">
+          No skills from our skill list were found in this job description, so coverage cannot be calculated.
+          Add more detail to the description, or check that it names specific technologies.
+        </p>
+      {% else %}
+        <p class="text-secondary small mb-0">
+          {% with found=match.matched_skills|length missing=match.missing_skills|length %}{{ found }} of {{ found|add:missing }}{% endwith %}
+          {{ details.coverage_basis }} skills from the job were found on your resume. Only skills from our
+          built-in skill list are counted.
+        </p>
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+<div class="row g-3 mb-3">
+  <div class="col-lg-6">
+    <div class="panel h-100">
+      <h3 class="h6 fw-semibold mb-3"><i class="bi bi-check-circle text-success me-2"></i>Matched skills</h3>
+      {% for name in match.matched_skills %}<span class="skill-chip matched">{{ name }}</span>
+      {% empty %}<span class="text-secondary small">None</span>{% endfor %}
+
+      {% if details.coverage_basis == "required" and details.preferred_matched %}
+        <div class="small text-secondary fw-medium mt-3 mb-2">Preferred skills you have</div>
+        {% for name in details.preferred_matched %}<span class="skill-chip matched">{{ name }}</span>{% endfor %}
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="col-lg-6">
+    <div class="panel h-100">
+      <h3 class="h6 fw-semibold mb-3"><i class="bi bi-exclamation-circle text-danger me-2"></i>Missing skills</h3>
+      {% for name in match.missing_skills %}<span class="skill-chip missing">{{ name }}</span>
+      {% empty %}<span class="text-secondary small">None. Every skill counted was found.</span>{% endfor %}
+
+      {% if details.coverage_basis == "required" and details.preferred_missing %}
+        <div class="small text-secondary fw-medium mt-3 mb-2">Preferred skills you do not list</div>
+        {% for name in details.preferred_missing %}<span class="skill-chip preferred">{{ name }}</span>{% endfor %}
+      {% endif %}
+      <p class="text-secondary small mt-3 mb-0">
+        A missing skill may just be worded differently on your resume. Only add a skill you really have.
+      </p>
+    </div>
+  </div>
+</div>
+
+<div class="panel mb-3">
+  <h3 class="h6 fw-semibold mb-1"><i class="bi bi-file-earmark-text text-primary me-2"></i>Relevant resume sections</h3>
+  <p class="text-secondary small">
+    Which parts of your resume use the most vocabulary from this job description. Bars are relative to the best section.
+  </p>
+  {% for row in sections %}
+    <div class="mb-3">
+      <div class="d-flex justify-content-between small">
+        <span class="fw-medium">{{ row.label }} <span class="text-secondary">({{ row.lines }} lines)</span></span>
+        <span>{{ row.similarity|floatformat:1 }}%</span>
+      </div>
+      <div class="section-bar"><span style="width: {{ row.bar }}%"></span></div>
+    </div>
+  {% empty %}
+    <p class="text-secondary mb-0">No resume sections were detected to compare.</p>
+  {% endfor %}
+</div>
+
+<div class="panel">
+  <button class="btn btn-sm btn-outline-secondary" type="button" data-bs-toggle="collapse" data-bs-target="#howCalculated">
+    <i class="bi bi-info-circle"></i> How this was calculated
+  </button>
+  <div class="collapse mt-3 small text-secondary" id="howCalculated">
+    <p><strong>Text similarity:</strong> {{ details.method.name }}, using {{ details.method.terms }},
+    with {{ details.method.stop_words|lower }}. Word weights were learned from
+    {{ details.method.documents_used_for_word_weights }} documents: this job, your resume, and your other
+    visible job descriptions. The more job descriptions you add, the better the weights get.</p>
+    <p class="mb-0"><strong>Skill coverage:</strong> skills found on the resume divided by the job's
+    {{ details.coverage_basis }} skills, times 100. Skills are compared by name, ignoring capital letters.</p>
+  </div>
+</div>
+{% endblock %}

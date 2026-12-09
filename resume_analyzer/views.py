@@ -11,7 +11,7 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_POST
 
 from .forms import ProfileForm, RegisterForm, ResumeUploadForm
-from .models import Resume, ResumeAnalysis
+from .models import JobMatch, Resume, ResumeAnalysis
 from .services import process_resume
 from .validators import clean_original_filename
 
@@ -68,6 +68,12 @@ def dashboard(request):
     )
     recent = list(analyses[:5])
     latest = recent[0] if recent else None
+    latest_match = (
+        JobMatch.objects.filter(resume__user=request.user)
+        .select_related("job")
+        .order_by("-updated_at")
+        .first()
+    )
 
     stats = [
         {
@@ -85,14 +91,14 @@ def dashboard(request):
         {
             "label": "Job match",
             "icon": "bi-bullseye",
-            "value": None,
-            "hint": "Arrives with job matching",
+            "value": f"{latest_match.text_similarity:.0f}%" if latest_match else None,
+            "hint": (f"Text similarity with {latest_match.job.title}" if latest_match else "Run a match on the Job Matching page"),
         },
         {
             "label": "Skill coverage",
             "icon": "bi-pie-chart",
-            "value": None,
-            "hint": "Arrives with job matching",
+            "value": f"{latest_match.skill_coverage:.0f}%" if latest_match else None,
+            "hint": (f"Required skills you already have" if latest_match else "Run a match on the Job Matching page"),
         },
     ]
     return render(

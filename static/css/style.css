@@ -246,3 +246,12 @@ a { color: var(--brand); }
 
 .recent-item { padding: 0.65rem 0; border-bottom: 1px solid #eef1f6; }
 .recent-item:last-child { border-bottom: 0; }
+/* ---------- Job matching ---------- */
+.skill-chip.matched { background: #dcfce7; color: #166534; }
+.skill-chip.missing { background: #fff; color: #b91c1c; border: 1px dashed #fca5a5; }
+.skill-chip.preferred { background: #f1f5f9; color: #475569; }
+
+.metric-value { font-size: 2.6rem; font-weight: 700; line-height: 1.1; }
+
+.section-bar { height: 8px; border-radius: 8px; background: #e5e9f2; overflow: hidden; }
+.section-bar > span { display: block; height: 100%; background: var(--brand); border-radius: 8px; }

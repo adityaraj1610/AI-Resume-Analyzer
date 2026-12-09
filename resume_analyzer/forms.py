@@ -4,7 +4,7 @@ from django.contrib.auth.forms import AuthenticationForm, UserCreationForm
 from django.contrib.auth.models import User
 from django.core.validators import FileExtensionValidator
 
-from .models import Resume
+from .models import Job , Resume
 from .validators import validate_resume_content, validate_resume_size
 
 
@@ -77,3 +77,55 @@ class ResumeUploadForm(BootstrapFormMixin, forms.ModelForm):
         FileExtensionValidator(allowed_extensions=["pdf", "docx"])(upload)
         validate_resume_content(upload)
         return upload
+
+
+class JobForm(BootstrapFormMixin, forms.ModelForm):
+    """Paste a job description. Skills are extracted after saving."""
+
+    class Meta:
+        model = Job
+        fields = ("title", "company", "location", "description")
+        labels = {
+            "title": "Job title",
+            "company": "Company (optional)",
+            "location": "Location (optional)",
+            "description": "Job description",
+        }
+        widgets = {
+            "title": forms.TextInput(attrs={"placeholder": "e.g. Python Developer"}),
+            "company": forms.TextInput(attrs={"placeholder": "e.g. Example Technologies"}),
+            "location": forms.TextInput(attrs={"placeholder": "e.g. Remote"}),
+            "description": forms.Textarea(
+                attrs={"rows": 14, "placeholder": "Paste the full job description here..."}
+            ),
+        }
+
+    def clean_title(self):
+        return self.cleaned_data["title"].strip()
+
+    def clean_description(self):
+        text = self.cleaned_data["description"].replace("\x00", "").strip()
+        if len(text) < 50:
+            raise forms.ValidationError("Paste the full job description (at least 50 characters).")
+        if len(text) > 20000:
+            raise forms.ValidationError("This description is too long. The limit is 20,000 characters.")
+        return text
+
+
+class MatchForm(forms.Form):
+    """Choose which of the user's own analyzed resumes to compare with a job."""
+
+    resume = forms.ModelChoiceField(
+        queryset=Resume.objects.none(),
+        empty_label="Choose a resume",
+        label="Resume",
+        widget=forms.Select(attrs={"class": "form-select"}),
+    )
+
+    def __init__(self, user, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        # Only this user's resumes whose text was read. Another user's resume
+        # ID simply fails validation as an invalid choice.
+        self.fields["resume"].queryset = Resume.objects.filter(
+            user=user, extraction_status=Resume.ExtractionStatus.SUCCESS
+        )

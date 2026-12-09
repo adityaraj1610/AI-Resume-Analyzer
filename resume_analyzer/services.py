@@ -4,12 +4,16 @@ The bridge between the pure analyzer code and the database.
 This is the only place where analysis results are saved to the models.
 """
 from django.db import transaction
+from django.db.models import Q
 
+from analyzer.job_matcher import match_resume_to_job as compute_match
+from analyzer.job_parser import parse_job_description
 from analyzer.resume_parser import SUCCESS, extract_text, parse_resume
 from analyzer.resume_scoring import analyze_resume
 from analyzer.skill_extractor import find_skills
 
-from .models import ResumeAnalysis, ResumeSkill, Skill
+from .models import Job, JobMatch, ResumeAnalysis, ResumeSkill, Skill
+MAX_CORPUS_JOBS = 200
 
 
 def process_resume(resume):
@@ -74,3 +78,72 @@ def process_resume(resume):
             # An unreadable file must not keep a stale score from an earlier analysis.
             ResumeAnalysis.objects.filter(resume=resume).delete()
     return result
+
+
+# ---------------------------------------------------------------------
+# Jobs and matching
+# ---------------------------------------------------------------------
+def visible_jobs(user):
+    """Jobs a user may see: their own saved jobs and the shared sample jobs."""
+    return Job.objects.filter(Q(owner=user) | Q(is_sample=True))
+
+
+def analyze_job(job):
+    """Extract skills, qualifications and experience from a job's description and save them."""
+    catalog = list(Skill.objects.values("name", "aliases"))
+    parsed = parse_job_description(job.description, catalog)
+
+    wanted = parsed["required_skills"] + parsed["preferred_skills"]
+    by_name = {skill.name: skill for skill in Skill.objects.filter(name__in=wanted)}
+
+    with transaction.atomic():
+        job.qualifications = "\n".join(parsed["qualifications"])
+        job.experience_required = parsed["experience_required"]
+        job.save(update_fields=["qualifications", "experience_required", "updated_at"])
+        job.required_skills.set([by_name[name] for name in parsed["required_skills"]])
+        job.preferred_skills.set([by_name[name] for name in parsed["preferred_skills"]])
+    return parsed
+
+
+def match_resume_to_job(resume, job):
+    """
+    Compare one resume with one job and save (or update) the JobMatch.
+
+    The word-weight corpus is built only from jobs this user is allowed to
+    see. It never includes other users' private jobs or any resumes.
+    """
+    parsed = resume.parsed_data or {}
+    sections = {
+        key: parsed.get(key) or []
+        for key in ("summary", "experience", "projects", "education", "certifications")
+    }
+    resume_skills = list(resume.resume_skills.values_list("skill__name", flat=True))
+    corpus = list(
+        visible_jobs(resume.user)
+        .exclude(pk=job.pk)
+        .values_list("description", flat=True)[:MAX_CORPUS_JOBS]
+    )
+
+    result = compute_match(
+        resume_text=resume.extracted_text,
+        resume_skills=resume_skills,
+        resume_sections=sections,
+        job_title=job.title,
+        job_text=job.description,
+        required=list(job.required_skills.values_list("name", flat=True)),
+        preferred=list(job.preferred_skills.values_list("name", flat=True)),
+        corpus=corpus,
+    )
+
+    match, _ = JobMatch.objects.update_or_create(
+        resume=resume,
+        job=job,
+        defaults={
+            "text_similarity": result["text_similarity"],
+            "skill_coverage": result["skill_coverage"],
+            "matched_skills": result["matched_skills"],
+            "missing_skills": result["missing_skills"],
+            "details": result["details"],
+        },
+    )
+    return match

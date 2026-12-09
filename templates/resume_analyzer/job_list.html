@@ -1,0 +1,86 @@
+{% extends "app_base.html" %}
+
+{% block title %}Job Matching | AI Resume Analyzer{% endblock %}
+{% block page_title %}Job Matching{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+  <p class="text-secondary mb-0">Paste a job description, then compare it with one of your resumes.</p>
+  <a href="{% url 'job_create' %}" class="btn btn-brand"><i class="bi bi-plus-lg"></i> Add job description</a>
+</div>
+
+{% if jobs %}
+<div class="panel p-0 overflow-hidden mb-4">
+  <div class="table-responsive">
+    <table class="table table-hover align-middle mb-0">
+      <thead class="table-light">
+        <tr>
+          <th>Job</th>
+          <th>Company</th>
+          <th>Source</th>
+          <th>Required skills</th>
+          <th>Updated</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for job in jobs %}
+        <tr>
+          <td class="fw-medium">{{ job.title }}</td>
+          <td class="small">{{ job.company|default:"-" }}</td>
+          <td>
+            {% if job.is_sample %}<span class="badge text-bg-secondary">Sample</span>
+            {% else %}<span class="badge text-bg-primary">Yours</span>{% endif %}
+          </td>
+          <td>{{ job.required_count }}</td>
+          <td class="small text-secondary">{{ job.updated_at|date:"d M Y" }}</td>
+          <td class="text-end">
+            <a href="{% url 'job_detail' job.pk %}" class="btn btn-sm btn-outline-primary">Open</a>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% else %}
+<div class="panel text-center py-5 mb-4">
+  <i class="bi bi-briefcase empty-icon"></i>
+  <h3 class="h5 fw-semibold mt-3">No job descriptions yet</h3>
+  <p class="text-secondary mb-3">Paste one from any job posting to see how your resume compares.</p>
+  <a href="{% url 'job_create' %}" class="btn btn-brand">Add your first job description</a>
+</div>
+{% endif %}
+
+{% if recent_matches %}
+<div class="panel">
+  <h3 class="h6 fw-semibold mb-3"><i class="bi bi-clock-history text-primary me-2"></i>Recent matches</h3>
+  <div class="table-responsive">
+    <table class="table table-sm align-middle mb-0">
+      <thead>
+        <tr>
+          <th>Resume</th>
+          <th>Job</th>
+          <th>Text similarity</th>
+          <th>Skill coverage</th>
+          <th>Date</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for m in recent_matches %}
+        <tr>
+          <td>{{ m.resume }}</td>
+          <td>{{ m.job.title }}</td>
+          <td>{{ m.text_similarity|floatformat:1 }}%</td>
+          <td>{{ m.skill_coverage|floatformat:1 }}%</td>
+          <td class="small text-secondary">{{ m.updated_at|date:"d M Y" }}</td>
+          <td class="text-end"><a href="{% url 'match_detail' m.pk %}" class="btn btn-sm btn-outline-secondary">View</a></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endif %}
+{% endblock %}

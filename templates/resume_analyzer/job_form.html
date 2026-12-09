@@ -1,0 +1,35 @@
+{% extends "app_base.html" %}
+
+{% block title %}{% if editing %}Edit{% else %}Add{% endif %} job description | AI Resume Analyzer{% endblock %}
+{% block page_title %}{% if editing %}Edit job description{% else %}Add job description{% endif %}{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+  <div class="col-lg-8">
+    <div class="panel">
+      <form method="post" novalidate>
+        {% csrf_token %}
+        {% for field in form %}
+          {% include "includes/form_field.html" with field=field %}
+        {% endfor %}
+        <button class="btn btn-brand" type="submit">
+          {% if editing %}Save and analyze again{% else %}Save and analyze{% endif %}
+        </button>
+        <a class="btn btn-light" href="{% if editing %}{% url 'job_detail' job.pk %}{% else %}{% url 'job_list' %}{% endif %}">Cancel</a>
+      </form>
+    </div>
+  </div>
+
+  <div class="col-lg-4">
+    <div class="panel">
+      <h2 class="h6 fw-semibold mb-3"><i class="bi bi-lightbulb text-primary me-2"></i>Tips for better results</h2>
+      <ul class="upload-hint small text-secondary ps-3 mb-0">
+        <li>Paste the whole posting, not just the title.</li>
+        <li>Headings help: Requirements, Nice to have, Benefits. We use them to tell required skills from preferred ones.</li>
+        <li>Skills are matched against our built-in skill list, so a skill not on the list is not detected.</li>
+        <li>Your saved job descriptions are private to you.</li>
+      </ul>
+    </div>
+  </div>
+</div>
+{% endblock %}
