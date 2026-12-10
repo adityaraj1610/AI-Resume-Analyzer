@@ -106,7 +106,7 @@
   {% for row in sections %}
     <div class="mb-3">
       <div class="d-flex justify-content-between small">
-        <span class="fw-medium">{{ row.label }} <span class="text-secondary">({{ row.lines }} lines)</span></span>
+        <span class="fw-medium">{{ row.label }} <span class="text-secondary">({{ row.lines }} line{{ row.lines|pluralize }})</span></span>
         <span>{{ row.similarity|floatformat:1 }}%</span>
       </div>
       <div class="section-bar"><span style="width: {{ row.bar }}%"></span></div>
@@ -123,8 +123,9 @@
   <div class="collapse mt-3 small text-secondary" id="howCalculated">
     <p><strong>Text similarity:</strong> {{ details.method.name }}, using {{ details.method.terms }},
     with {{ details.method.stop_words|lower }}. Word weights were learned from
-    {{ details.method.documents_used_for_word_weights }} documents: this job, your resume, and your other
-    visible job descriptions. The more job descriptions you add, the better the weights get.</p>
+    {{ details.method.documents_used_for_word_weights }} documents: this job, your resume
+    and any other job descriptions you can see. The more job descriptions you add, the better
+    the weights get.</p>
     <p class="mb-0"><strong>Skill coverage:</strong> skills found on the resume divided by the job's
     {{ details.coverage_basis }} skills, times 100. Skills are compared by name, ignoring capital letters.</p>
   </div>

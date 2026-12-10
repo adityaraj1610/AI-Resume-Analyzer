@@ -172,6 +172,10 @@ class JobViewTests(TestCase):
         match = self.make_match(self.alice)
         response = self.client.get(reverse("match_detail", args=[match.pk]))
         self.assertContains(response, "3 of 4")
+    def test_match_page_shows_how_many_skills_were_counted(self):
+        match = self.make_match(self.alice)
+        response = self.client.get(reverse("match_detail", args=[match.pk]))
+        self.assertContains(response, "3 of 4")
     @classmethod
     def tearDownClass(cls):
         super().tearDownClass()
