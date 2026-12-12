@@ -122,3 +122,12 @@ LOGOUT_REDIRECT_URL = "login"
 # Misc
 # ---------------------------------------------------------------------
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
+
+
+# ---------------------------------------------------------------------
+# Semantic matching (optional: needs the sentence-transformers package)
+# ---------------------------------------------------------------------
+SEMANTIC_MATCHING_ENABLED = config("SEMANTIC_MATCHING_ENABLED", default=False, cast=bool)
+SEMANTIC_MODEL_NAME = config(
+    "SEMANTIC_MODEL_NAME", default="sentence-transformers/all-MiniLM-L6-v2"
+)

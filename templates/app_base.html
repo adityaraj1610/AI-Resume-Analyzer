@@ -21,7 +21,8 @@
 
     <a class="nav-link {% if request.resolver_match.url_name == 'job_list' or request.resolver_match.url_name == 'job_create' or request.resolver_match.url_name == 'job_detail' or request.resolver_match.url_name == 'job_edit' or request.resolver_match.url_name == 'match_detail' %}active{% endif %}"
        href="{% url 'job_list' %}"><i class="bi bi-diagram-3"></i> Job Matching</a>
-    <span class="nav-link disabled"><i class="bi bi-graph-up-arrow"></i> Skill Gap <em class="soon">Soon</em></span>
+    <a class="nav-link {% if request.resolver_match.url_name == 'gap_list' or request.resolver_match.url_name == 'match_gaps' %}active{% endif %}"
+        href="{% url 'gap_list' %}"><i class="bi bi-graph-up-arrow"></i> Skill Gap</a>
     <span class="nav-link disabled"><i class="bi bi-briefcase"></i> Recommendations <em class="soon">Soon</em></span>
 
     <a class="nav-link {% if request.resolver_match.url_name == 'profile' %}active{% endif %}"

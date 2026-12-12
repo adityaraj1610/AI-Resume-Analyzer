@@ -3,18 +3,21 @@ The bridge between the pure analyzer code and the database.
 
 This is the only place where analysis results are saved to the models.
 """
+from django.conf import settings
 from django.db import transaction
 from django.db.models import Q
 
+from analyzer import semantic_matcher
 from analyzer.job_matcher import match_resume_to_job as compute_match
 from analyzer.job_parser import parse_job_description
 from analyzer.resume_parser import SUCCESS, extract_text, parse_resume
 from analyzer.resume_scoring import analyze_resume
 from analyzer.skill_extractor import find_skills
+from analyzer.skill_gap import build_skill_gaps
 
 from .models import Job, JobMatch, ResumeAnalysis, ResumeSkill, Skill
-MAX_CORPUS_JOBS = 200
 
+MAX_CORPUS_JOBS = 200
 
 def process_resume(resume):
     """
@@ -105,6 +108,25 @@ def analyze_job(job):
     return parsed
 
 
+def _semantic_part(job, resume_text):
+    """
+    Returns (score or None, details dictionary).
+
+    Semantic matching is optional, so this never raises: switched off or
+    unavailable simply means no score, and the rest of the match still works.
+    """
+    if not getattr(settings, "SEMANTIC_MATCHING_ENABLED", False):
+        return None, {"status": "disabled"}
+    model_name = getattr(settings, "SEMANTIC_MODEL_NAME", semantic_matcher.DEFAULT_MODEL)
+    try:
+        result = semantic_matcher.compute_semantic_similarity(
+            f"{job.title}\n{job.description}", resume_text, model_name
+        )
+    except semantic_matcher.SemanticUnavailable as exc:
+        return None, {"status": "unavailable", "reason": str(exc)}
+    return result["similarity"], {"status": "ok", **result}
+
+
 def match_resume_to_job(resume, job):
     """
     Compare one resume with one job and save (or update) the JobMatch.
@@ -134,16 +156,35 @@ def match_resume_to_job(resume, job):
         preferred=list(job.preferred_skills.values_list("name", flat=True)),
         corpus=corpus,
     )
+    semantic_score, semantic_details = _semantic_part(job, resume.extracted_text)
 
     match, _ = JobMatch.objects.update_or_create(
         resume=resume,
         job=job,
         defaults={
             "text_similarity": result["text_similarity"],
+            "semantic_similarity": semantic_score,
             "skill_coverage": result["skill_coverage"],
             "matched_skills": result["matched_skills"],
             "missing_skills": result["missing_skills"],
-            "details": result["details"],
+            "details": {**result["details"], "semantic": semantic_details},
         },
     )
     return match
+
+
+def skill_gaps_for_match(match):
+    """Study guidance for the skills a match found missing."""
+    details = match.details or {}
+    basis = details.get("coverage_basis", "none")
+    if basis == "required":
+        required_missing = list(match.missing_skills)
+        preferred_missing = list(details.get("preferred_missing", []))
+    elif basis == "preferred":
+        required_missing, preferred_missing = [], list(match.missing_skills)
+    else:
+        required_missing, preferred_missing = [], []
+
+    categories = dict(Skill.objects.values_list("name", "category"))
+    resume_skills = list(match.resume.resume_skills.values_list("skill__name", flat=True))
+    return build_skill_gaps(required_missing, preferred_missing, resume_skills, categories)

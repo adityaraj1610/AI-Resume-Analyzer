@@ -255,3 +255,12 @@ a { color: var(--brand); }
 
 .section-bar { height: 8px; border-radius: 8px; background: #e5e9f2; overflow: hidden; }
 .section-bar > span { display: block; height: 100%; background: var(--brand); border-radius: 8px; }
+/* ---------- Skill gaps and semantic evidence ---------- */
+.pair-box {
+  background: #f8fafc;
+  border: 1px solid #e5e9f2;
+  border-radius: 0.7rem;
+  padding: 0.9rem 1rem;
+  font-size: 0.92rem;
+}
+.gap-card { border-left: 4px solid var(--brand); }

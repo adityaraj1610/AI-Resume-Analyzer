@@ -166,7 +166,7 @@ JOB_TEXT = (
 TEST_MEDIA = tempfile.mkdtemp()
 
 
-@override_settings(MEDIA_ROOT=TEST_MEDIA)
+@override_settings(MEDIA_ROOT=TEST_MEDIA, SEMANTIC_MATCHING_ENABLED=False)
 class JobViewTests(TestCase):
     def test_match_page_how_many_skills_were_counted(self):
         match = self.make_match(self.alice)

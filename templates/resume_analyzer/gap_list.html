@@ -1,0 +1,45 @@
+{% extends "app_base.html" %}
+
+{% block title %}Skill Gap | AI Resume Analyzer{% endblock %}
+{% block page_title %}Skill Gap{% endblock %}
+
+{% block content %}
+{% if matches %}
+<p class="text-secondary">Choose a match to see what to learn for the skills it found missing.</p>
+<div class="panel p-0 overflow-hidden">
+  <div class="table-responsive">
+    <table class="table table-hover align-middle mb-0">
+      <thead class="table-light">
+        <tr>
+          <th>Resume</th>
+          <th>Job</th>
+          <th>Missing skills</th>
+          <th>Preferred not listed</th>
+          <th>Date</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for m in matches %}
+        <tr>
+          <td>{{ m.resume }}</td>
+          <td class="fw-medium">{{ m.job.title }}</td>
+          <td>{{ m.missing_skills|length }}</td>
+          <td>{{ m.details.preferred_missing|length }}</td>
+          <td class="small text-secondary">{{ m.updated_at|date:"d M Y" }}</td>
+          <td class="text-end"><a href="{% url 'match_gaps' m.pk %}" class="btn btn-sm btn-outline-primary">View gaps</a></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% else %}
+<div class="panel text-center py-5">
+  <i class="bi bi-graph-up-arrow empty-icon"></i>
+  <h3 class="h5 fw-semibold mt-3">No matches yet</h3>
+  <p class="text-secondary mb-3">Skill gaps come from comparing a resume with a job description.</p>
+  <a class="btn btn-brand" href="{% url 'job_list' %}">Go to Job Matching</a>
+</div>
+{% endif %}
+{% endblock %}

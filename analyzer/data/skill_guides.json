@@ -1,0 +1,216 @@
+{
+  "skills": {
+    "Python": {
+      "why": "Python is a general-purpose language used for backend services, automation, data analysis and machine learning.",
+      "topics": ["Core syntax, functions and classes", "Lists, dictionaries and comprehensions", "Virtual environments and pip", "Reading and writing files, and handling errors"],
+      "project": "Build a command-line expense tracker that stores its data in a file and prints monthly summaries."
+    },
+    "Java": {
+      "why": "Java is widely used for large backend systems, Android apps and enterprise software.",
+      "topics": ["Classes, interfaces and inheritance", "Collections and generics", "Exception handling and streams", "Building with Maven or Gradle"],
+      "project": "Create a library management console app with classes for books and members, and save the data to a file."
+    },
+    "JavaScript": {
+      "why": "JavaScript runs in every browser and, with Node.js, on servers too.",
+      "topics": ["Variables, functions and the DOM", "Promises and async/await", "Fetching data from an API", "ES modules"],
+      "project": "Build a weather dashboard that calls a public API and shows a five-day forecast."
+    },
+    "SQL": {
+      "why": "SQL is how applications read and change data in relational databases.",
+      "topics": ["SELECT, WHERE and ORDER BY", "JOINs across tables", "GROUP BY and aggregate functions", "Indexes and basic query tuning"],
+      "project": "Design a small database for a bookstore and write queries for best sellers and monthly revenue."
+    },
+    "Django": {
+      "why": "Django is a Python web framework for building database-backed sites quickly and securely.",
+      "topics": ["Models, migrations and the ORM", "Views, URLs and templates", "Forms and authentication", "Testing with Django's test client"],
+      "project": "Build a blog with user accounts, comments and an admin page."
+    },
+    "Django REST Framework": {
+      "why": "Django REST Framework adds tools for building APIs on top of Django.",
+      "topics": ["Serializers", "ViewSets and routers", "Token or session authentication", "Pagination and filtering"],
+      "project": "Expose a to-do list as a REST API and test it with Postman or pytest."
+    },
+    "Flask": {
+      "why": "Flask is a lightweight Python web framework often used for small services and APIs.",
+      "topics": ["Routes and request handling", "Jinja templates", "Blueprints", "Database access with Flask-SQLAlchemy"],
+      "project": "Create a URL shortener with a small database and a redirect route."
+    },
+    "FastAPI": {
+      "why": "FastAPI is a modern Python framework for building fast APIs with automatic documentation.",
+      "topics": ["Path and query parameters", "Pydantic models for validation", "Dependency injection", "Async endpoints"],
+      "project": "Build a notes API with input validation and generated interactive documentation."
+    },
+    "Spring Boot": {
+      "why": "Spring Boot is the most common Java framework for building backend services.",
+      "topics": ["Controllers and REST endpoints", "Dependency injection", "Spring Data JPA", "Configuration and profiles"],
+      "project": "Build a student records REST API backed by a relational database."
+    },
+    "Node.js": {
+      "why": "Node.js lets you run JavaScript on the server, which is popular for APIs and real-time apps.",
+      "topics": ["Modules and npm", "Building a server with Express", "Async patterns and error handling", "Connecting to a database"],
+      "project": "Build a REST API for a task manager using Express and a database."
+    },
+    "REST API": {
+      "why": "REST APIs are how most web and mobile front ends talk to servers.",
+      "topics": ["HTTP methods and status codes", "Resource design and URL naming", "Authentication basics", "Versioning and documentation"],
+      "project": "Design and document an API for a small library system, then test it with Postman."
+    },
+    "PostgreSQL": {
+      "why": "PostgreSQL is a popular open source relational database used in production systems.",
+      "topics": ["Creating databases and roles", "Data types, constraints and indexes", "Transactions", "Connecting from an application"],
+      "project": "Move a small app from SQLite to PostgreSQL and add constraints that protect the data."
+    },
+    "MySQL": {
+      "why": "MySQL is a widely used relational database, common in web hosting and older systems.",
+      "topics": ["Creating tables and relationships", "Indexes and query plans", "Transactions", "Connecting from an application"],
+      "project": "Build a small inventory database and write reports with JOINs and GROUP BY."
+    },
+    "MongoDB": {
+      "why": "MongoDB stores flexible, JSON-like documents instead of fixed tables.",
+      "topics": ["Documents and collections", "Queries and indexes", "The aggregation pipeline", "Schema design trade-offs"],
+      "project": "Store a product catalog and query it by category and price."
+    },
+    "Redis": {
+      "why": "Redis is an in-memory data store often used for caching and queues.",
+      "topics": ["Strings, hashes and lists", "Expiry times", "Caching patterns", "Publish and subscribe basics"],
+      "project": "Add caching to a slow API endpoint and measure the speed-up."
+    },
+    "Git": {
+      "why": "Git tracks changes to code, and nearly every software team expects you to know it.",
+      "topics": ["Commits, branches and merging", "Resolving conflicts", "Pull requests on GitHub", "Writing clear commit messages"],
+      "project": "Put one of your projects on GitHub with a useful README and a clean commit history."
+    },
+    "Docker": {
+      "why": "Docker packages an application and its dependencies so it runs the same way everywhere.",
+      "topics": ["Images and containers", "Writing a Dockerfile", "Docker Compose for several services", "Volumes and networking"],
+      "project": "Containerize a web app together with its database using Docker Compose."
+    },
+    "Kubernetes": {
+      "why": "Kubernetes runs and scales containers across many machines. Learn Docker first.",
+      "topics": ["Pods, deployments and services", "ConfigMaps and secrets", "Scaling and rolling updates", "Using a local cluster such as minikube"],
+      "project": "Deploy a small containerized app to a local cluster and scale it to three replicas."
+    },
+    "AWS": {
+      "why": "AWS is a widely used cloud platform for hosting applications and data.",
+      "topics": ["Core services such as EC2, S3 and IAM", "Account and key security basics", "Hosting a web app", "Cost awareness and the free tier"],
+      "project": "Host a static site on S3, then deploy a small app to a virtual server."
+    },
+    "Linux": {
+      "why": "Most servers run Linux, so command-line comfort helps in backend and DevOps work.",
+      "topics": ["Navigating the file system", "Permissions and users", "Processes and logs", "Shell scripting basics"],
+      "project": "Write a shell script that backs up a folder and removes old backups."
+    },
+    "CI/CD": {
+      "why": "CI/CD automatically tests and ships code whenever it changes.",
+      "topics": ["What a pipeline is", "GitHub Actions workflows", "Running tests automatically", "Deploying on success"],
+      "project": "Add a GitHub Actions workflow that runs your tests on every push."
+    },
+    "Pytest": {
+      "why": "Pytest is the most common testing tool for Python projects.",
+      "topics": ["Writing and running tests", "Fixtures", "Parametrized tests", "Measuring coverage"],
+      "project": "Add tests to an existing script and aim to cover its main branches."
+    },
+    "HTML": {
+      "why": "HTML gives web pages their structure.",
+      "topics": ["Semantic elements", "Forms", "Accessibility basics", "Linking pages and resources"],
+      "project": "Build a personal portfolio page from scratch."
+    },
+    "CSS": {
+      "why": "CSS controls how web pages look and adapt to different screens.",
+      "topics": ["Selectors and the box model", "Flexbox and grid", "Responsive design with media queries", "CSS variables"],
+      "project": "Make your portfolio page responsive so it works well on phones."
+    },
+    "React": {
+      "why": "React is a popular library for building interactive user interfaces from components.",
+      "topics": ["Components and props", "State and hooks", "Fetching data", "Routing"],
+      "project": "Build a movie search app using a public API."
+    },
+    "Pandas": {
+      "why": "Pandas is the standard Python library for working with tables of data.",
+      "topics": ["DataFrames and Series", "Cleaning missing data", "Grouping and merging", "Basic plotting"],
+      "project": "Clean a public dataset and write up three findings."
+    },
+    "NumPy": {
+      "why": "NumPy provides fast arrays, and many data and machine learning libraries build on it.",
+      "topics": ["Arrays and indexing", "Vectorized operations", "Broadcasting", "Basic statistics"],
+      "project": "Write a small statistics helper with NumPy and compare it with a pure Python version."
+    },
+    "Machine Learning": {
+      "why": "Machine learning builds models that learn patterns from data instead of following hand-written rules.",
+      "topics": ["Train, validation and test splits", "Linear and logistic regression", "Overfitting and cross-validation", "Evaluation metrics"],
+      "project": "Predict house prices from a public dataset and explain which features matter most."
+    },
+    "scikit-learn": {
+      "why": "scikit-learn is the standard Python library for classical machine learning.",
+      "topics": ["Pipelines and preprocessing", "Classification and regression models", "Cross-validation", "Model evaluation"],
+      "project": "Build a spam classifier and compare two different models."
+    },
+    "Data Structures": {
+      "why": "Data structures decide how efficiently a program stores and finds data, and interviews test them often.",
+      "topics": ["Arrays, lists and hash maps", "Stacks and queues", "Trees and graphs", "Choosing the right structure"],
+      "project": "Implement a stack, a queue and a hash map by hand, with tests."
+    },
+    "Algorithms": {
+      "why": "Algorithms are the step-by-step methods behind searching, sorting and problem solving.",
+      "topics": ["Big-O notation", "Sorting and searching", "Recursion", "Graph traversal"],
+      "project": "Solve 20 practice problems and write down your approach to each one."
+    },
+    "OOP": {
+      "why": "Object-oriented programming organizes code into classes, which most large codebases use.",
+      "topics": ["Classes and objects", "Inheritance and composition", "Encapsulation", "Design principles such as SOLID"],
+      "project": "Model a small library or parking system with clearly separated classes."
+    },
+    "System Design": {
+      "why": "System design is about how the parts of a larger application fit together and scale.",
+      "topics": ["Client-server basics", "Databases and caching", "Load balancing", "Trade-offs such as consistency versus availability"],
+      "project": "Draw and explain the architecture of one of your own projects, then redesign it for 100,000 users."
+    }
+  },
+  "categories": {
+    "Programming Languages": {
+      "why": "A programming language is the base skill that every other technology builds on.",
+      "topics": ["Syntax and core concepts", "Standard library basics", "Reading other people's code", "Writing tests"],
+      "project": "Rewrite a small program you already built in this language and compare the two versions."
+    },
+    "Backend": {
+      "why": "Backend skills cover how servers handle requests, data and business rules.",
+      "topics": ["Routing and request handling", "Working with a database", "Authentication", "Testing an API"],
+      "project": "Build a small API with a database and a few tests, then document how to run it."
+    },
+    "Frontend": {
+      "why": "Frontend skills cover what users see and interact with in the browser.",
+      "topics": ["Layout and styling", "Handling user input", "Fetching data from an API", "Accessibility basics"],
+      "project": "Build a responsive page that shows data from a public API."
+    },
+    "Databases": {
+      "why": "Databases are where applications keep their data, so most backend roles expect some familiarity.",
+      "topics": ["Tables or documents and relationships", "Queries", "Indexes", "Connecting from an application"],
+      "project": "Design a small database for a real scenario and write the queries an app would need."
+    },
+    "Data and Analytics": {
+      "why": "Data skills turn raw numbers into findings people can act on.",
+      "topics": ["Cleaning data", "Summarizing and grouping", "Charts", "Explaining results in plain language"],
+      "project": "Analyze a public dataset and publish a short write-up with charts."
+    },
+    "Machine Learning and AI": {
+      "why": "Machine learning skills involve training models on data and judging how well they work.",
+      "topics": ["Data preparation", "Training and evaluating a model", "Avoiding overfitting", "Explaining model results"],
+      "project": "Train a simple model on a public dataset and report its accuracy honestly, including where it fails."
+    },
+    "DevOps and Cloud": {
+      "why": "DevOps and cloud skills cover how software is built, shipped and kept running.",
+      "topics": ["Command-line basics", "Automating builds and tests", "Containers or virtual servers", "Monitoring and logs"],
+      "project": "Deploy one of your projects somewhere public and automate its tests."
+    },
+    "Practices and Tools": {
+      "why": "Practices and tools are the habits that make teams effective, such as testing, planning and design.",
+      "topics": ["Core ideas from a beginner guide", "Using the tool on a small project", "Reading examples from real projects", "Explaining the idea to someone else"],
+      "project": "Apply this practice to one of your existing projects and write down what changed."
+    },
+    "Mobile and Other": {
+      "why": "This skill appears in the job description because the role uses it directly.",
+      "topics": ["Official getting-started guide", "A beginner tutorial", "Reading a small open source project", "Building one small feature"],
+      "project": "Build a small working example and describe it in a README."
+    }
+  }
+}

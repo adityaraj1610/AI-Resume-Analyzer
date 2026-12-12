@@ -1,7 +1,7 @@
 from django.contrib.auth import views as auth_views
 from django.urls import path
 
-from . import job_views, views
+from . import gap_views, job_views, views
 from .forms import LoginForm
 
 urlpatterns = [
@@ -34,4 +34,7 @@ urlpatterns = [
     path("jobs/<int:pk>/delete/", job_views.job_delete, name="job_delete"),
     path("jobs/<int:pk>/match/", job_views.job_match, name="job_match"),
     path("matches/<int:pk>/", job_views.match_detail, name="match_detail"),
+    # Skill gaps
+    path("gaps/", gap_views.gap_list, name="gap_list"),
+    path("matches/<int:pk>/gaps/", gap_views.match_gaps, name="match_gaps"),
 ]

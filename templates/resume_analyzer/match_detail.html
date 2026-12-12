@@ -12,6 +12,7 @@
     </div>
   </div>
   <div class="d-flex flex-wrap gap-2">
+    <a class="btn btn-brand" href="{% url 'match_gaps' match.pk %}"><i class="bi bi-graph-up-arrow"></i> Skill gap analysis</a>
     <form method="post" action="{% url 'job_match' match.job.pk %}">
       {% csrf_token %}
       <input type="hidden" name="resume" value="{{ match.resume.pk }}">
@@ -23,12 +24,12 @@
 </div>
 
 <div class="alert alert-light border small">
-  These are <strong>two different measurements</strong> and they are never combined into one number.
-  Neither one predicts whether an employer would shortlist you.
+  These are <strong>separate measurements</strong> and they are never combined into one number.
+  None of them predicts whether an employer would shortlist you.
 </div>
 
 <div class="row g-3 mb-3">
-  <div class="col-lg-6">
+  <div class="col-lg-4">
     <div class="panel h-100">
       <div class="text-secondary small fw-medium">Text similarity</div>
       <div class="metric-value">{{ match.text_similarity|floatformat:1 }}%</div>
@@ -37,14 +38,40 @@
       </div>
       <p class="text-secondary small mb-0">
         How much weighted vocabulary the resume and the job description share (TF-IDF with cosine similarity).
-        Rare, specific words count more than common ones. Scores are often modest even for a good fit, because
-        a resume and a job posting describe things in different words. Use it to compare jobs with each other,
-        not as a pass mark.
+        Rare, specific words count more than common ones. It only sees the words used, not their meaning, so
+        scores are often modest even for a good fit. Use it to compare jobs with each other, not as a pass mark.
       </p>
     </div>
   </div>
 
-  <div class="col-lg-6">
+  <div class="col-lg-4">
+    <div class="panel h-100">
+      <div class="text-secondary small fw-medium">Semantic similarity</div>
+      {% if match.semantic_similarity is not None %}
+        <div class="metric-value">{{ match.semantic_similarity|floatformat:1 }}%</div>
+        <div class="progress my-3" role="progressbar" aria-label="Semantic similarity" style="height: 10px;">
+          <div class="progress-bar bg-info" style="width: {{ match.semantic_similarity|floatformat:'1u' }}%"></div>
+        </div>
+        <p class="text-secondary small mb-0">
+          How close the meaning of the job description is to your resume, judged by a language model that
+          runs on this computer. Unlike text similarity, it recognizes different words with similar meaning.
+          It has its own scale, so do not compare it directly with the other two numbers.
+        </p>
+      {% elif details.semantic.status == "unavailable" %}
+        <div class="metric-value text-secondary">&mdash;</div>
+        <p class="text-secondary small mt-3 mb-0">
+          Not available for this match. {{ details.semantic.reason }} The other numbers are not affected.
+        </p>
+      {% else %}
+        <div class="metric-value text-secondary">&mdash;</div>
+        <p class="text-secondary small mt-3 mb-0">
+          Not enabled. Semantic matching is optional and switched off in this setup. The other numbers are not affected.
+        </p>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="col-lg-4">
     <div class="panel h-100">
       <div class="text-secondary small fw-medium">Skill coverage</div>
       <div class="metric-value">{{ match.skill_coverage|floatformat:1 }}%</div>
@@ -93,6 +120,7 @@
       {% endif %}
       <p class="text-secondary small mt-3 mb-0">
         A missing skill may just be worded differently on your resume. Only add a skill you really have.
+        <a href="{% url 'match_gaps' match.pk %}">See what to learn</a>.
       </p>
     </div>
   </div>
@@ -116,6 +144,24 @@
   {% endfor %}
 </div>
 
+{% if details.semantic.status == "ok" %}
+<div class="panel mb-3">
+  <h3 class="h6 fw-semibold mb-1"><i class="bi bi-chat-square-text text-primary me-2"></i>Closest matching passages</h3>
+  <p class="text-secondary small">
+    For each part of the job description, the most similar part of your resume, best first.
+    This is the evidence behind the semantic similarity number.
+  </p>
+  {% for pair in details.semantic.top_pairs %}
+    <div class="pair-box mb-3">
+      <div class="small text-secondary">Job description</div>
+      <div>{{ pair.job }}</div>
+      <div class="small text-secondary mt-2">Closest passage in your resume ({{ pair.similarity|floatformat:1 }}%)</div>
+      <div>{{ pair.resume }}</div>
+    </div>
+  {% endfor %}
+</div>
+{% endif %}
+
 <div class="panel">
   <button class="btn btn-sm btn-outline-secondary" type="button" data-bs-toggle="collapse" data-bs-target="#howCalculated">
     <i class="bi bi-info-circle"></i> How this was calculated
@@ -126,6 +172,13 @@
     {{ details.method.documents_used_for_word_weights }} documents: this job, your resume
     and any other job descriptions you can see. The more job descriptions you add, the better
     the weights get.</p>
+    {% if details.semantic.status == "ok" %}
+    <p><strong>Semantic similarity:</strong> the model {{ details.semantic.model }} turns a passage of text
+    into a list of numbers so that passages with similar meaning get similar lists. The job description was
+    split into {{ details.semantic.job_chunks }} passage{{ details.semantic.job_chunks|pluralize }} and your resume
+    into {{ details.semantic.resume_chunks }}. For each job passage we took the most similar resume passage
+    (cosine similarity) and averaged those best matches. The model runs on this computer.</p>
+    {% endif %}
     <p class="mb-0"><strong>Skill coverage:</strong> skills found on the resume divided by the job's
     {{ details.coverage_basis }} skills, times 100. Skills are compared by name, ignoring capital letters.</p>
   </div>
