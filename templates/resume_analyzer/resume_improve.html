@@ -1,0 +1,66 @@
+{% extends "app_base.html" %}
+
+{% block title %}Improve bullets | AI Resume Analyzer{% endblock %}
+{% block page_title %}Improve your bullet points{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
+  <div>
+    <h2 class="h4 fw-bold mb-1">{{ resume }}</h2>
+    <div class="text-secondary small">Bullet points from your Experience and Projects sections</div>
+  </div>
+  <a class="btn btn-outline-secondary" href="{% url 'resume_detail' resume.pk %}">Back to resume</a>
+</div>
+
+<div class="alert alert-light border small">
+  These suggestions only reword what you already wrote. They never add experience, numbers, skills or
+  certifications. Use a suggestion only if it is still true, and keep your own wording when it reads better.
+</div>
+
+<div class="row g-3 mb-3">
+  <div class="col-6 col-lg-3"><div class="panel text-center"><div class="rec-metric">{{ summary.total }}</div><div class="small text-secondary">Bullets reviewed</div></div></div>
+  <div class="col-6 col-lg-3"><div class="panel text-center"><div class="rec-metric">{{ summary.improve }}</div><div class="small text-secondary">Worth changing</div></div></div>
+  <div class="col-6 col-lg-3"><div class="panel text-center"><div class="rec-metric">{{ summary.optional }}</div><div class="small text-secondary">Optional ideas</div></div></div>
+  <div class="col-6 col-lg-3"><div class="panel text-center"><div class="rec-metric">{{ summary.good }}</div><div class="small text-secondary">Look good</div></div></div>
+</div>
+
+{% for item in summary.repeated_verbs %}
+<div class="alert alert-warning small">
+  {{ item.count }} bullets start with &ldquo;{{ item.verb }}&rdquo;. Where it is accurate, vary the opening verb.
+</div>
+{% endfor %}
+
+{% for b in bullets %}
+<div class="panel bullet-card {{ b.status }} mb-3">
+  <div class="d-flex justify-content-between align-items-center gap-2">
+    <div class="small text-secondary">{{ b.section|title }}</div>
+    {% if b.status == "improve" %}<span class="badge text-bg-warning">Worth changing</span>
+    {% elif b.status == "optional" %}<span class="badge text-bg-info">Optional ideas</span>
+    {% else %}<span class="badge text-bg-success">Looks good</span>{% endif %}
+  </div>
+  <p class="fw-medium my-2">{{ b.text }}</p>
+  {% for note in b.notes %}
+    <div class="small mb-1"><i class="bi bi-dot"></i>{{ note.message }}</div>
+  {% endfor %}
+  {% if b.rewrites %}
+    <div class="small fw-semibold mt-3 mb-2">Possible rewrites (use one only if it is true)</div>
+    {% for r in b.rewrites %}<div class="pair-box mb-2">{{ r.text }}</div>{% endfor %}
+  {% endif %}
+</div>
+{% empty %}
+<div class="panel text-center py-5">
+  <i class="bi bi-magic empty-icon"></i>
+  <h3 class="h5 fw-semibold mt-3">No bullet points found to review</h3>
+  <p class="text-secondary mb-0">
+    This tool reviews lines in Experience or Projects that start with an action word, such as &ldquo;Built&rdquo; or
+    &ldquo;Developed&rdquo;. Your lines there looked like titles, lists or dates.
+  </p>
+</div>
+{% endfor %}
+
+{% if summary.skipped %}
+<p class="text-secondary small">
+  {{ summary.skipped }} other line{{ summary.skipped|pluralize }} (titles, technology lists or dates) {{ summary.skipped|pluralize:"was,were" }} not reviewed.
+</p>
+{% endif %}
+{% endblock %}

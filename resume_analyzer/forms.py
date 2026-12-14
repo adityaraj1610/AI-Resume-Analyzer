@@ -4,7 +4,8 @@ from django.contrib.auth.forms import AuthenticationForm, UserCreationForm
 from django.contrib.auth.models import User
 from django.core.validators import FileExtensionValidator
 
-from .models import Job , Resume
+from .models import Job , Resume,Skill
+from .services import visible_jobs
 from .validators import validate_resume_content, validate_resume_size
 
 
@@ -129,3 +130,92 @@ class MatchForm(forms.Form):
         self.fields["resume"].queryset = Resume.objects.filter(
             user=user, extraction_status=Resume.ExtractionStatus.SUCCESS
         )
+    
+
+class RecommendationForm(forms.Form):
+    """Filters for the recommendations page, sent as GET parameters."""
+
+    SORT_CHOICES = [
+        ("coverage", "Best skill coverage first"),
+        ("similarity", "Best text similarity first"),
+    ]
+
+    resume = forms.ModelChoiceField(
+        queryset=Resume.objects.none(),
+        empty_label=None,
+        label="Resume",
+        widget=forms.Select(attrs={"class": "form-select"}),
+    )
+    q = forms.CharField(
+        required=False,
+        max_length=100,
+        label="Job title contains",
+        widget=forms.TextInput(attrs={"class": "form-control", "placeholder": "e.g. analyst"}),
+    )
+    skills = forms.ModelMultipleChoiceField(
+        queryset=Skill.objects.none(),
+        required=False,
+        label="Required skills",
+        widget=forms.SelectMultiple(attrs={"class": "form-select", "size": 7}),
+    )
+    sort = forms.ChoiceField(
+        choices=SORT_CHOICES,
+        required=False,
+        label="Order",
+        widget=forms.Select(attrs={"class": "form-select"}),
+    )
+
+    def __init__(self, user, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        # Only this user's analyzed resumes, and only skills that some visible
+        # job requires. Another user's resume ID fails validation.
+        self.fields["resume"].queryset = Resume.objects.filter(
+            user=user, extraction_status=Resume.ExtractionStatus.SUCCESS
+        )
+        self.fields["skills"].queryset = (
+            Skill.objects.filter(jobs_requiring__in=visible_jobs(user)).distinct().order_by("name")
+        )
+
+    def clean_q(self):
+        return self.cleaned_data["q"].strip()
+
+
+class InterviewJobForm(forms.Form):
+    """Optionally pick one of the jobs the user can see, to add role questions."""
+
+    job = forms.ModelChoiceField(
+        queryset=Job.objects.none(),
+        required=False,
+        empty_label="No specific job",
+        label="Practice for a job",
+        widget=forms.Select(attrs={"class": "form-select"}),
+    )
+
+    def __init__(self, user, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        # Sample jobs and the user's own only. Another user's job ID is invalid.
+        self.fields["job"].queryset = visible_jobs(user)
+class RoadmapForm(forms.Form):
+    """Which resume to plan for, and an optional target job title."""
+
+    resume = forms.ModelChoiceField(
+        queryset=Resume.objects.none(),
+        empty_label=None,
+        label="Resume",
+        widget=forms.Select(attrs={"class": "form-select"}),
+    )
+    q = forms.CharField(
+        required=False,
+        max_length=100,
+        label="Target job title contains",
+        widget=forms.TextInput(attrs={"class": "form-control", "placeholder": "e.g. backend"}),
+    )
+
+    def __init__(self, user, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["resume"].queryset = Resume.objects.filter(
+            user=user, extraction_status=Resume.ExtractionStatus.SUCCESS
+        )
+
+    def clean_q(self):
+        return self.cleaned_data["q"].strip()

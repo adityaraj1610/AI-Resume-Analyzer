@@ -264,3 +264,31 @@ a { color: var(--brand); }
   font-size: 0.92rem;
 }
 .gap-card { border-left: 4px solid var(--brand); }
+/* ---------- Recommendations ---------- */
+.rank-badge {
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+  border-radius: 0.8rem;
+  background: #eef2ff;
+  color: var(--brand);
+  display: grid;
+  place-items: center;
+  font-weight: 700;
+}
+.rec-metric { font-size: 1.5rem; font-weight: 700; line-height: 1.2; }
+.rec-card:hover { border-color: #c7d2fe; }
+/* ---------- Bullet improver, interview questions and roadmap ---------- */
+.bullet-card { border-left: 4px solid #cbd5e1; }
+.bullet-card.improve { border-left-color: #f59e0b; }
+.bullet-card.optional { border-left-color: #38bdf8; }
+.bullet-card.good { border-left-color: #16a34a; }
+
+.step-card { border-left: 4px solid var(--brand); }
+.phase-title {
+  font-size: 0.8rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #64748b;
+  font-weight: 600;
+}

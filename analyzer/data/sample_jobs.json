@@ -1,0 +1,246 @@
+[
+  {
+    "title": "Python Developer",
+    "company": "Sample Co. Alpha",
+    "location": "Remote",
+    "lines": [
+      "Python Developer", "",
+      "About the role",
+      "Build and maintain backend services and internal tools used by several product teams.", "",
+      "Requirements",
+      "- 2-4 years of experience building applications with Python",
+      "- Experience with Django or Flask and building REST APIs",
+      "- Good knowledge of SQL and PostgreSQL",
+      "- Comfortable with Git and writing tests with Pytest",
+      "- Bachelor's degree in Computer Science or a related field", "",
+      "Nice to have",
+      "- Docker",
+      "- AWS",
+      "- CI/CD"
+    ]
+  },
+  {
+    "title": "Junior Python Developer",
+    "company": "Sample Co. Beta",
+    "location": "Hybrid",
+    "lines": [
+      "Junior Python Developer", "",
+      "About the role",
+      "Join a small team and grow your skills while building features for a web application.", "",
+      "Requirements",
+      "- 0-1 years of experience, freshers welcome",
+      "- Solid basics of Python and Data Structures",
+      "- Familiarity with Django and SQL",
+      "- Version control with Git",
+      "- Bachelor's degree in Computer Science, BCA, MCA or a related field", "",
+      "Nice to have",
+      "- Pytest",
+      "- Docker"
+    ]
+  },
+  {
+    "title": "Java Developer",
+    "company": "Sample Co. Gamma",
+    "location": "Hybrid",
+    "lines": [
+      "Java Developer", "",
+      "About the role",
+      "Design and build services for a large internal platform.", "",
+      "Requirements",
+      "- 3-5 years of experience with Java and Spring Boot",
+      "- Strong understanding of OOP and Data Structures",
+      "- Experience building REST APIs",
+      "- Working knowledge of MySQL and SQL",
+      "- Testing with JUnit and version control with Git",
+      "- Bachelor's degree in Computer Science or a related field", "",
+      "Nice to have",
+      "- Docker",
+      "- Kubernetes",
+      "- AWS"
+    ]
+  },
+  {
+    "title": "Junior Java Developer",
+    "company": "Sample Co. Delta",
+    "location": "Remote",
+    "lines": [
+      "Junior Java Developer", "",
+      "About the role",
+      "Work with senior engineers on the features of a Java application.", "",
+      "Requirements",
+      "- 0-1 years of experience, freshers welcome",
+      "- Good understanding of Java and OOP",
+      "- Knowledge of Data Structures and SQL",
+      "- Familiarity with MySQL and Git",
+      "- Bachelor's degree in Computer Science, BCA, MCA or a related field", "",
+      "Nice to have",
+      "- Spring Boot",
+      "- JUnit"
+    ]
+  },
+  {
+    "title": "Backend Developer",
+    "company": "Sample Co. Epsilon",
+    "location": "Remote",
+    "lines": [
+      "Backend Developer", "",
+      "About the role",
+      "Own the design and delivery of backend services that power a customer-facing product.", "",
+      "Requirements",
+      "- 2-5 years of experience building backend systems with Python and Django",
+      "- Strong knowledge of REST API design",
+      "- Experience with PostgreSQL and Redis",
+      "- Comfortable on Linux and with Docker",
+      "- Version control with Git",
+      "- Understanding of Microservices", "",
+      "Nice to have",
+      "- Kubernetes",
+      "- AWS",
+      "- CI/CD"
+    ]
+  },
+  {
+    "title": "Junior Backend Developer",
+    "company": "Sample Co. Zeta",
+    "location": "Hybrid",
+    "lines": [
+      "Junior Backend Developer", "",
+      "About the role",
+      "Help build and test APIs for a growing product.", "",
+      "Requirements",
+      "- 0-2 years of experience, freshers welcome",
+      "- Knowledge of Python and Django",
+      "- Understanding of REST API concepts",
+      "- Working knowledge of PostgreSQL or MySQL",
+      "- Git for version control",
+      "- Bachelor's degree in Computer Science, BCA, MCA or a related field", "",
+      "Nice to have",
+      "- Docker",
+      "- Redis"
+    ]
+  },
+  {
+    "title": "Data Analyst",
+    "company": "Sample Co. Eta",
+    "location": "Hybrid",
+    "lines": [
+      "Data Analyst", "",
+      "About the role",
+      "Turn business questions into clear analysis and dashboards.", "",
+      "Requirements",
+      "- 2-3 years of experience in Data Analysis",
+      "- Strong SQL and Excel skills",
+      "- Python with Pandas for cleaning and analysing data",
+      "- Experience in Data Visualization with Tableau or Power BI",
+      "- Good grasp of Statistics",
+      "- Bachelor's degree in Statistics, Computer Science or a related field", "",
+      "Nice to have",
+      "- A/B Testing",
+      "- Matplotlib",
+      "- ETL"
+    ]
+  },
+  {
+    "title": "Junior Data Analyst",
+    "company": "Sample Co. Theta",
+    "location": "Remote",
+    "lines": [
+      "Junior Data Analyst", "",
+      "About the role",
+      "Support the analytics team with reports and data cleaning.", "",
+      "Requirements",
+      "- 0-1 years of experience, freshers welcome",
+      "- Good knowledge of SQL and Excel",
+      "- Basics of Data Analysis and Data Visualization",
+      "- Familiarity with Power BI or Tableau and with Pandas",
+      "- Bachelor's degree in any quantitative field", "",
+      "Nice to have",
+      "- Python",
+      "- Statistics"
+    ]
+  },
+  {
+    "title": "Machine Learning Engineer",
+    "company": "Sample Co. Iota",
+    "location": "Remote",
+    "lines": [
+      "Machine Learning Engineer", "",
+      "About the role",
+      "Train, evaluate and ship machine learning models that support product features.", "",
+      "Requirements",
+      "- 2-4 years of experience in Machine Learning",
+      "- Strong Python with Pandas and NumPy",
+      "- Hands-on scikit-learn and Feature Engineering",
+      "- Good SQL and Git skills",
+      "- Bachelor's or Master's degree in Computer Science or a related field", "",
+      "Nice to have",
+      "- PyTorch or TensorFlow",
+      "- Deep Learning and NLP",
+      "- Docker",
+      "- AWS"
+    ]
+  },
+  {
+    "title": "Junior Machine Learning Engineer",
+    "company": "Sample Co. Kappa",
+    "location": "Hybrid",
+    "lines": [
+      "Junior Machine Learning Engineer", "",
+      "About the role",
+      "Work with the data science team to prepare data and train models.", "",
+      "Requirements",
+      "- 0-1 years of experience, freshers welcome",
+      "- Python with Pandas and NumPy",
+      "- Understanding of Machine Learning and Statistics",
+      "- Projects or courses using scikit-learn",
+      "- Bachelor's degree in Computer Science, BCA, MCA or a related field", "",
+      "Nice to have",
+      "- Matplotlib",
+      "- Deep Learning",
+      "- Git"
+    ]
+  },
+  {
+    "title": "Software Engineer",
+    "company": "Sample Co. Lambda",
+    "location": "Hybrid",
+    "lines": [
+      "Software Engineer", "",
+      "About the role",
+      "Design, build and review software for products used by many customers.", "",
+      "Requirements",
+      "- 2-4 years of experience in software development",
+      "- Strong Data Structures, Algorithms and OOP",
+      "- Proficiency in Python or Java",
+      "- Experience designing REST API services and basic System Design",
+      "- Good knowledge of SQL and Git",
+      "- Comfortable working in Agile teams",
+      "- Bachelor's degree in Computer Science or a related field", "",
+      "Nice to have",
+      "- Docker",
+      "- CI/CD",
+      "- Microservices",
+      "- AWS"
+    ]
+  },
+  {
+    "title": "Junior Software Engineer",
+    "company": "Sample Co. Mu",
+    "location": "Remote",
+    "lines": [
+      "Junior Software Engineer", "",
+      "About the role",
+      "Learn how production software is built while contributing to real features.", "",
+      "Requirements",
+      "- 0-1 years of experience, freshers welcome",
+      "- Good grasp of Data Structures, Algorithms and OOP",
+      "- Knowledge of Java or Python",
+      "- Basic SQL and Git",
+      "- Awareness of Agile practices",
+      "- Bachelor's degree in Computer Science, BCA, MCA or a related field", "",
+      "Nice to have",
+      "- REST API",
+      "- Docker"
+    ]
+  }
+]

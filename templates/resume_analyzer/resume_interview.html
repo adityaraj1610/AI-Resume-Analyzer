@@ -1,0 +1,46 @@
+{% extends "app_base.html" %}
+
+{% block title %}Interview questions | AI Resume Analyzer{% endblock %}
+{% block page_title %}Interview questions{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
+  <div>
+    <h2 class="h4 fw-bold mb-1">{{ resume }}</h2>
+    <div class="text-secondary small">
+      {% if job %}Practicing for <strong>{{ job.title }}</strong>{% else %}General practice from your resume{% endif %}
+    </div>
+  </div>
+  <a class="btn btn-outline-secondary" href="{% url 'resume_detail' resume.pk %}">Back to resume</a>
+</div>
+
+<form method="get" class="panel mb-3">
+  <div class="row g-2 align-items-end">
+    <div class="col-md-8">
+      <label class="form-label small fw-medium" for="{{ form.job.id_for_label }}">Practice for a job</label>
+      {{ form.job }}
+    </div>
+    <div class="col-md-4"><button class="btn btn-brand w-100" type="submit">Update questions</button></div>
+  </div>
+</form>
+
+<div class="alert alert-light border small">
+  Answer from your own real experience. If you have no work example, use a project or coursework. Do not claim
+  experience you do not have, because follow-up questions will find it.
+</div>
+
+{% regroup questions by category as groups %}
+{% for group in groups %}
+<div class="panel mb-3">
+  <h3 class="h6 fw-semibold mb-3">{{ group.grouper }}</h3>
+  <ol class="mb-0 ps-3">
+    {% for q in group.list %}
+    <li class="mb-3">
+      <div>{{ q.question }}</div>
+      <div class="small text-secondary">{{ q.source }}</div>
+    </li>
+    {% endfor %}
+  </ol>
+</div>
+{% endfor %}
+{% endblock %}

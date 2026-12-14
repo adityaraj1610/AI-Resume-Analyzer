@@ -23,8 +23,10 @@
        href="{% url 'job_list' %}"><i class="bi bi-diagram-3"></i> Job Matching</a>
     <a class="nav-link {% if request.resolver_match.url_name == 'gap_list' or request.resolver_match.url_name == 'match_gaps' %}active{% endif %}"
         href="{% url 'gap_list' %}"><i class="bi bi-graph-up-arrow"></i> Skill Gap</a>
-    <span class="nav-link disabled"><i class="bi bi-briefcase"></i> Recommendations <em class="soon">Soon</em></span>
-
+    <a class="nav-link {% if request.resolver_match.url_name == 'recommendations' %}active{% endif %}"
+        href="{% url 'recommendations' %}"><i class="bi bi-briefcase"></i> Recommendations</a>
+    <a class="nav-link {% if request.resolver_match.url_name == 'roadmap' %}active{% endif %}"
+       href="{% url 'roadmap' %}"><i class="bi bi-signpost-split"></i> Career Roadmap</a>
     <a class="nav-link {% if request.resolver_match.url_name == 'profile' %}active{% endif %}"
        href="{% url 'profile' %}"><i class="bi bi-person-circle"></i> Profile</a>
   </nav>

@@ -56,6 +56,29 @@
     </div>
   </div>
 </div>
+
+<div class="panel mt-3">
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h3 class="h6 fw-semibold mb-0"><i class="bi bi-briefcase text-primary me-2"></i>Top recommended roles</h3>
+    <a href="{% url 'recommendations' %}" class="small">See all</a>
+  </div>
+  {% for row in top_jobs %}
+  <div class="recent-item d-flex justify-content-between align-items-center gap-3">
+    <div>
+      <a href="{% url 'job_detail' row.job.pk %}" class="fw-medium text-decoration-none">{{ row.job.title }}</a>
+      <div class="small text-secondary">
+        {{ row.job.company|default:"No company given" }}{% if row.job.is_sample %} &middot; Sample job{% endif %}
+      </div>
+    </div>
+    <div class="small text-end text-nowrap">
+      <div>Skill coverage <strong>{% if row.skill_coverage is not None %}{{ row.skill_coverage|floatformat:0 }}%{% else %}n/a{% endif %}</strong></div>
+      <div class="text-secondary">Text similarity {{ row.text_similarity|floatformat:0 }}%</div>
+    </div>
+  </div>
+  {% empty %}
+  <p class="text-secondary mb-0">No jobs to rank yet. Add a job description on the Job Matching page.</p>
+  {% endfor %}
+</div>
 {% else %}
 <div class="panel text-center py-5">
   <i class="bi bi-file-earmark-arrow-up empty-icon"></i>

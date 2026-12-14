@@ -1,0 +1,108 @@
+{% extends "app_base.html" %}
+
+{% block title %}Career Roadmap | AI Resume Analyzer{% endblock %}
+{% block page_title %}Career Roadmap{% endblock %}
+
+{% block content %}
+{% if no_resume %}
+<div class="panel text-center py-5">
+  <i class="bi bi-signpost-split empty-icon"></i>
+  <h3 class="h5 fw-semibold mt-3">No analyzed resume yet</h3>
+  <p class="text-secondary mb-3">Upload a resume to get a study plan.</p>
+  <a class="btn btn-brand" href="{% url 'resume_upload' %}">Upload a resume</a>
+</div>
+{% else %}
+
+<div class="alert alert-light border small">
+  This plan is built from the skills that the jobs you can see require and your resume lacks. The sample job descriptions
+  are fictional, so treat it as a study order for practice, not labour-market data and not a promise about any employer.
+  It gives no time estimates.
+</div>
+
+<form method="get" class="panel mb-4">
+  <div class="row g-3 align-items-end">
+    <div class="col-md-5">
+      <label class="form-label small fw-medium" for="{{ form.resume.id_for_label }}">Resume</label>
+      {{ form.resume }}
+    </div>
+    <div class="col-md-5">
+      <label class="form-label small fw-medium" for="{{ form.q.id_for_label }}">Target job title contains</label>
+      {{ form.q }}
+    </div>
+    <div class="col-md-2"><button class="btn btn-brand w-100" type="submit">Apply</button></div>
+  </div>
+</form>
+
+{% if roadmap %}
+  {% if roadmap.steps_count == 0 %}
+  <div class="panel text-center py-5">
+    <i class="bi bi-check-circle empty-icon"></i>
+    <h3 class="h5 fw-semibold mt-3">No skill gaps to plan for</h3>
+    <p class="text-secondary mb-0">
+      {% if roadmap.total_jobs == 0 %}No jobs with recognizable required skills matched your filter.
+      {% else %}Your resume lists every required skill in the {{ roadmap.total_jobs }} job{{ roadmap.total_jobs|pluralize }} compared.{% endif %}
+    </p>
+  </div>
+  {% else %}
+  <p class="text-secondary">
+    {{ roadmap.steps_count }} step{{ roadmap.steps_count|pluralize }}, based on {{ roadmap.total_jobs }} job{{ roadmap.total_jobs|pluralize }}
+    for <strong>{{ selected_resume }}</strong>
+  </p>
+
+  {% for phase in roadmap.phases %}
+    <div class="phase-title mb-2 mt-4">{{ phase.name }}</div>
+    {% for step in phase.steps %}
+    <div class="panel step-card mb-3">
+      <div class="d-flex gap-3">
+        <div class="rank-badge">{{ step.order }}</div>
+        <div class="flex-grow-1">
+          <div class="d-flex flex-wrap justify-content-between align-items-start gap-2">
+            <div>
+              <h4 class="h5 fw-bold mb-1">{{ step.skill }}</h4>
+              <div class="small text-secondary">{{ step.category|default:"Other" }}</div>
+            </div>
+            {% if step.kind == "target" %}<span class="badge priority-high">Wanted by jobs</span>
+            {% else %}<span class="badge priority-low">Foundation</span>{% endif %}
+          </div>
+
+          <p class="mt-2 mb-2">{{ step.why }} {{ step.guide_why }}</p>
+          {% if step.prerequisites %}
+          <p class="small text-secondary mb-3">
+            Builds on:
+            {% for p in step.prerequisites %}{{ p.name }} ({% if p.status == "have" %}you have it{% else %}an earlier step{% endif %}){% if not forloop.last %}, {% endif %}{% endfor %}.
+          </p>
+          {% endif %}
+
+          <div class="row g-3">
+            <div class="col-md-6">
+              <div class="small fw-semibold mb-2">What to learn</div>
+              <ul class="mb-0 ps-3">{% for topic in step.topics %}<li class="mb-1">{{ topic }}</li>{% endfor %}</ul>
+            </div>
+            <div class="col-md-6">
+              <div class="small fw-semibold mb-2">Project idea</div>
+              <div class="pair-box">{{ step.project }}</div>
+            </div>
+          </div>
+          {% if step.guide == "general" %}
+          <p class="text-secondary small mt-3 mb-0">General guidance for this area. There is no guide written for this exact skill yet.</p>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+    {% endfor %}
+  {% endfor %}
+
+  <div class="panel small">
+    <div class="fw-semibold mb-2">How often each missing skill is required</div>
+    {% for row in roadmap.demand_table %}
+      <span class="skill-chip">{{ row.skill }}<small>{{ row.count }} of {{ roadmap.total_jobs }}</small></span>
+    {% endfor %}
+    <p class="text-secondary mb-0 mt-2">
+      Steps are ordered by this count. Foundations such as Python or Docker are inserted first when a skill depends on
+      them and you do not already list them. Only add a skill to your resume after you have really learned and used it.
+    </p>
+  </div>
+  {% endif %}
+{% endif %}
+{% endif %}
+{% endblock %}

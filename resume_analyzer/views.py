@@ -12,7 +12,7 @@ from django.views.decorators.http import require_POST
 
 from .forms import ProfileForm, RegisterForm, ResumeUploadForm
 from .models import JobMatch, Resume, ResumeAnalysis
-from .services import process_resume
+from .services import process_resume , recommend_jobs
 from .validators import clean_original_filename
 
 MAX_RESUMES_PER_USER = getattr(settings, "MAX_RESUMES_PER_USER", 10)
@@ -74,7 +74,7 @@ def dashboard(request):
         .order_by("-updated_at")
         .first()
     )
-
+    top_jobs = recommend_jobs(latest.resume)[:3] if latest else []
     stats = [
         {
             "label": "Resume score",
@@ -109,6 +109,7 @@ def dashboard(request):
             "latest": latest,
             "recent": recent,
             "chart_data": _chart_data(latest) if latest else None,
+            "top_jobs": top_jobs,
         },
     )
 
