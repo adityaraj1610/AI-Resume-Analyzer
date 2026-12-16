@@ -53,6 +53,11 @@
   </header>
 
   <main class="content">
+    {% if DEMO_MODE %}
+    <div class="alert alert-warning small">
+      <strong>Public demo.</strong> Please upload sample or fictional resumes only. Uploaded files are temporary,
+      and this demo may be reset at any time. </div>
+      {% endif %}
     {% include "includes/messages.html" %}
     {% block content %}{% endblock %}
   </main>

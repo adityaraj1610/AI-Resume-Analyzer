@@ -10,7 +10,10 @@
       <h1 class="h4 fw-bold mb-1">Create your account</h1>
       <p class="text-secondary mb-0">Your resumes stay private to you</p>
     </div>
-
+    {% if DEMO_MODE %}
+    <div class = "alert alert-warning small">
+      <strong>Public demo.</strong>Please use sample or fictional resumes only. This demo may be reset at any time.</div>
+    {% endif %}
     <form method="post" novalidate>
       {% csrf_token %}
       {% for field in form %}
